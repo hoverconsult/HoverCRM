@@ -53,7 +53,9 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   // No staff entry points on customer pages
   const txt=await p.evaluate(()=>document.body.innerText);assert(!/staff|technician|warehouse|admin/i.test(txt),txt.match(/.{30}(staff|technician|warehouse|admin).{30}/i)?.[0]);
   // Without an API URL the app falls back to WhatsApp
-  const p2=await b.newPage();await p2.route(/fonts\.googleapis/,r=>r.abort());await p2.goto(BASE+'#/report');
+  const p2=await b.newPage();await p2.route(/fonts\.googleapis/,r=>r.abort());
+  // Never let a test reach the live Apps Script: force an empty API URL for this page.
+  await p2.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:"window.HC_CONFIG={apiUrl:'',whatsapp:'233244358113'}"}));await p2.route(/script\.google\.com/,r=>r.abort());await p2.goto(BASE+'#/report');
   await p2.fill('#ticket-form [name=description]','No power');await p2.fill('#ticket-form [name=name]','Esi');await p2.fill('#ticket-form [name=phone]','0551112222');await p2.fill('#ticket-form [name=location]','Kasoa');
   await p2.click('#ticket-form button[type=submit]');await p2.waitForSelector('#ticket-form .result.err a[href^="https://wa.me/233244358113"]');
   assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, ticket photos, WhatsApp fallback)');await b.close();
