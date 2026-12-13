@@ -1,6 +1,6 @@
 // Offline shell: app files are precached; data refreshes network-first; diagrams and fonts cache on first view.
-const VERSION = 'solarmall-1.1.1';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './assets/style.css', './assets/app.mjs', './assets/lib.mjs', './assets/api.mjs',
+const VERSION = 'solarmall-1.2.0';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './assets/style.css', './assets/app.mjs', './assets/lib.mjs', './assets/api.mjs', './assets/pay.mjs',
   './assets/logo.png', './assets/icon-192.png', './assets/icon-512.png', './data/catalogue.json', './data/packages.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));

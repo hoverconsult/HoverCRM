@@ -1,5 +1,6 @@
 import { money, TYPE_LABEL, findPackage, options, estimate, packageAction, cartAdd, cartSet, cartLines, cartTotal, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
 import { api, apiReady, errorText } from './api.mjs';
+import { renderPay, handlePaystackReturn } from './pay.mjs';
 
 const cfg = window.HC_CONFIG || {};
 const $ = (s, r = document) => r.querySelector(s);
@@ -38,6 +39,7 @@ function route() {
   if (view === 'cart') renderCart();
   if (view === 'report') selectTab(params.get('tab') === 'register' ? 'register' : 'problem');
   if (view === 'refer') renderReferMine();
+  if (view === 'pay') renderPay($('#pay-body'), decodeURIComponent(parts[1] || ''));
   document.title = (view === 'home' ? '' : $(`[data-view="${view}"] h1`)?.textContent + ' | ') + 'Solar Mall by Hover Consult';
   $('#main').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -364,6 +366,7 @@ async function boot() {
   } catch {
     $('#catalogue').innerHTML = $('#finder-result').innerHTML = `<p class="err">Prices could not load. Check your connection, or <a href="${wa('Hello Hover Consult. I would like a price list.')}">ask us on WhatsApp</a>.</p>`;
   }
+  await handlePaystackReturn().catch(() => {});
   route();
   if (apiReady()) api('portal.config').then(c => { if (c.commissionPct) $('#refer-intro').textContent += ` Current commission: ${c.commissionPct}% of the paid sale value.`; }).catch(() => {});
 }
