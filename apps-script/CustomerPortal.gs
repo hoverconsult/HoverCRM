@@ -1,14 +1,16 @@
 // Solar Mall customer API. Unsigned public channel with a fixed allowlist, size limits,
 // a honeypot and rate limits. It never returns staff, supplier cost or margin data, and it
 // never trusts prices sent by the browser: every estimate is recomputed from the pricing workbook.
-const PORTAL_VERSION='1.0.0-phase1';
+const PORTAL_VERSION='1.1.0-phase2';
 const PORTAL_SCHEMA={
   Portal_Requests:['company_id','request_id','reference','kind','created_at','name','phone_e164','email','location','customer_type','package_id','items_json','estimate_pesewas','feasibility_status','referral_code','notes','status','handled_by','handled_at'],
   Portal_Tickets:['company_id','ticket_id','reference','created_at','name','phone_e164','email','location','gps','category','priority','installed_by','system_summary','description','status','assigned_user_id','resolved_at'],
   Portal_Systems:['company_id','system_id','reference','created_at','name','phone_e164','email','location','gps','installed_by','install_year','inverter','battery','panels','other_equipment','notes','status'],
   Referrers:['company_id','referrer_id','code','created_at','name','phone_e164','email','status'],
-  Referral_Commissions:['company_id','commission_id','referral_code','request_id','request_reference','created_at','basis_pesewas','commission_pct','commission_pesewas','status','approved_by','paid_at']
+  Referral_Commissions:['company_id','commission_id','referral_code','request_id','request_reference','created_at','basis_pesewas','commission_pct','commission_pesewas','status','approved_by','paid_at'],
+  Portal_Ticket_Photos:['company_id','photo_id','ticket_id','reference','drive_file_id','mime_type','checksum','uploaded_at']
 };
+const PORTAL_PHOTO_LIMIT=3;
 const PORTAL_TICKET_CATEGORIES=['NO_POWER','BATTERY','INVERTER_ALARM','SOLAR_LOW','BREAKER_TRIPS','MAINTENANCE','UPGRADE','OTHER'];
 const PORTAL_STATUSES={Portal_Requests:['NEW','CONTACTED','QUOTED','WON','LOST'],Portal_Tickets:['OPEN','ASSIGNED','RESOLVED','CLOSED'],Portal_Systems:['NEW','VERIFIED','REJECTED'],Referral_Commissions:['PENDING','APPROVED','PAID','VOID']};
 
@@ -77,6 +79,23 @@ function portalReferralStatus_(p){
   return {code:r.code,referrals:portalRows_('Referral_Commissions').filter(x=>x.referral_code===r.code&&x.status!=='VOID').length,pendingPesewas:sum('PENDING'),approvedPesewas:sum('APPROVED'),paidPesewas:sum('PAID'),commissionPct:portalCommissionPct_()};
 }
 
+// Customer photo for a ticket they just created: needs the ticket reference and the same phone,
+// within 24 hours, at most PORTAL_PHOTO_LIMIT photos, JPEG/PNG only, ≤2 MB. Stored in the private Drive root.
+function portalImage_(base64){if(typeof base64!=='string'||base64.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(base64))fail_('INVALID_INPUT');const bytes=Utilities.base64Decode(base64);if(bytes.length<4||bytes.length>2097152)fail_('INVALID_INPUT');const b=bytes.map(x=>x&255);const jpeg=b[0]===255&&b[1]===216&&b[2]===255;const png=[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v);if(!jpeg&&!png)fail_('INVALID_INPUT');return {bytes,mime:jpeg?'image/jpeg':'image/png',ext:jpeg?'.jpg':'.png'};}
+function portalTicketPhoto_(p){
+  if(typeof p.reference!=='string'||!/^HC-T-\d{6}-[A-Z2-9]{5}$/.test(p.reference))fail_('INVALID_INPUT');const phone=phone_(p.phone);
+  portalLimit_('ph:'+Math.floor(Date.now()/60000),30,120);
+  const t=portalRows_('Portal_Tickets').find(x=>x.reference===p.reference);
+  if(!t||String(t.phone_e164)!==phone||!(Date.parse(t.created_at)>Date.now()-86400000))fail_('NOT_FOUND');
+  const img=portalImage_(p.base64);
+  return lock_(()=>{const existing=portalRows_('Portal_Ticket_Photos').filter(x=>x.ticket_id===t.ticket_id);if(existing.length>=PORTAL_PHOTO_LIMIT)fail_('CONFLICT');
+    const checksum=Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,img.bytes)),dup=existing.find(x=>x.checksum===checksum);if(dup)return {photoId:dup.photo_id,count:existing.length};
+    const root=DriveApp.getFolderById(prop_('DRIVE_ROOT_ID'));if(root.getSharingAccess()!==DriveApp.Access.PRIVATE)fail_('FORBIDDEN');
+    const folder=folderChild_(folderChild_(folderChild_(root,'Portal'),'Tickets'),t.reference),id=id_(),file=folder.createFile(Utilities.newBlob(img.bytes,img.mime,id+img.ext));
+    portalAdd_('Portal_Ticket_Photos',{photo_id:id,ticket_id:t.ticket_id,reference:t.reference,drive_file_id:file.getId(),mime_type:img.mime,checksum,uploaded_at:new Date().toISOString()});
+    return {photoId:id,count:existing.length+1};});
+}
+
 function portalRoute_(op,p){
   switch(op){
     case 'portal.config':return {version:PORTAL_VERSION,whatsapp:config_().phone,commissionPct:portalCommissionPct_(),currency:'GHS'};
@@ -86,6 +105,7 @@ function portalRoute_(op,p){
     case 'portal.registerSystem':return portalSystem_(p);
     case 'portal.referral.join':return portalReferralJoin_(p);
     case 'portal.referral.status':return portalReferralStatus_(p);
+    case 'portal.ticketPhoto':return portalTicketPhoto_(p);
     default:fail_('NOT_FOUND');
   }
 }
@@ -94,7 +114,7 @@ function portalRoute_(op,p){
 function portalHandle_(raw){
   try{
     if(!raw||typeof raw.operation!=='string'||raw.operation.length>40)fail_('INVALID_INPUT');
-    const p=raw.payload||{};if(typeof p!=='object'||Array.isArray(p)||JSON.stringify(p).length>20000)fail_('INVALID_INPUT');
+    const p=raw.payload||{};if(typeof p!=='object'||Array.isArray(p)||JSON.stringify(p).length>(raw.operation==='portal.ticketPhoto'?2900000:20000))fail_('INVALID_INPUT');
     return {success:true,data:portalRoute_(raw.operation,p)};
   }catch(e){const code=String(e.message);return {success:false,error:{code:['INVALID_INPUT','NOT_FOUND','CONFLICT','RETRYABLE','INVALID_PRICE'].includes(code)?code:'INTERNAL'}};}
 }
@@ -106,6 +126,9 @@ function portalAdminRoute_(r){
     case 'portal.adminList':{requireRole_(r.identity,['OWNER','SUPERVISOR']);if(!PORTAL_SCHEMA[p.table])fail_('INVALID_INPUT');const rows=portalRows_(p.table);return rows.slice(-200).reverse();}
     case 'portal.setCommission':{const u=requireRole_(r.identity,['OWNER']);const v=Number(p.pct);if(!Number.isFinite(v)||v<0||v>20)fail_('INVALID_INPUT');PropertiesService.getScriptProperties().setProperty('REFERRAL_COMMISSION_PCT',String(v));audit_(u.user_id,'REFERRAL_COMMISSION_SET',String(v));return {commissionPct:v};}
     case 'portal.updateStatus':{const u=requireRole_(r.identity,['OWNER','SUPERVISOR']);const keys={Portal_Requests:'request_id',Portal_Tickets:'ticket_id',Portal_Systems:'system_id',Referral_Commissions:'commission_id'}[p.table];if(!keys||!PORTAL_STATUSES[p.table].includes(p.status)||typeof p.id!=='string')fail_('INVALID_INPUT');if(p.table==='Referral_Commissions'&&u.role!=='OWNER')fail_('FORBIDDEN');return lock_(()=>{const ch={status:p.status};if(p.table==='Portal_Requests'){ch.handled_by=u.user_id;ch.handled_at=new Date().toISOString();}if(p.table==='Portal_Tickets'&&['RESOLVED','CLOSED'].includes(p.status))ch.resolved_at=new Date().toISOString();if(p.table==='Referral_Commissions'){ch.approved_by=u.user_id;if(p.status==='PAID')ch.paid_at=new Date().toISOString();}portalPatch_(p.table,keys,p.id,ch);audit_(u.user_id,'PORTAL_STATUS_'+p.status,p.id);return {id:p.id,status:p.status};});}
+    case 'portal.summary':{requireRole_(r.identity,['OWNER','SUPERVISOR']);const count=(t,st)=>portalRows_(t).filter(x=>st.includes(x.status)).length;const com=portalRows_('Referral_Commissions');return {newRequests:count('Portal_Requests',['NEW']),openTickets:count('Portal_Tickets',['OPEN','ASSIGNED']),emergencyTickets:portalRows_('Portal_Tickets').filter(x=>x.priority==='EMERGENCY'&&['OPEN','ASSIGNED'].includes(x.status)).length,newSystems:count('Portal_Systems',['NEW']),referrers:portalRows_('Referrers').length,pendingCommissionPesewas:com.filter(x=>x.status==='PENDING').reduce((a,x)=>a+Number(x.commission_pesewas||0),0),approvedCommissionPesewas:com.filter(x=>x.status==='APPROVED').reduce((a,x)=>a+Number(x.commission_pesewas||0),0),commissionPct:portalCommissionPct_()};}
+    case 'portal.adjustCommission':{const u=requireRole_(r.identity,['OWNER']);const basis=Number(p.basisPesewas);if(typeof p.id!=='string'||!Number.isSafeInteger(basis)||basis<0||basis>1e12)fail_('INVALID_INPUT');return lock_(()=>{const c=portalRows_('Referral_Commissions').find(x=>x.commission_id===p.id);if(!c)fail_('NOT_FOUND');if(['PAID','VOID'].includes(c.status))fail_('CONFLICT');const amount=Math.round(basis*Number(c.commission_pct)/100);portalPatch_('Referral_Commissions','commission_id',p.id,{basis_pesewas:basis,commission_pesewas:amount});audit_(u.user_id,'REFERRAL_COMMISSION_ADJUSTED',p.id);return {id:p.id,basisPesewas:basis,commissionPesewas:amount};});}
+    case 'portal.ticketPhotos':{requireRole_(r.identity,['OWNER','SUPERVISOR']);if(typeof p.ticketId!=='string')fail_('INVALID_INPUT');return portalRows_('Portal_Ticket_Photos').filter(x=>x.ticket_id===p.ticketId).slice(0,PORTAL_PHOTO_LIMIT).map(x=>({photoId:x.photo_id,mimeType:x.mime_type,uploadedAt:x.uploaded_at,base64:Utilities.base64Encode(DriveApp.getFileById(x.drive_file_id).getBlob().getBytes())}));}
     default:fail_('NOT_IMPLEMENTED');
   }
 }

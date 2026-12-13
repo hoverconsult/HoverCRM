@@ -144,6 +144,8 @@
       <label>Who installed the system?
         <select name="installedBy"><option value="HOVER">Hover Consult</option><option value="OTHER">Another company</option><option value="UNKNOWN">I am not sure</option></select></label>
       <label>System details (optional)<input name="systemSummary" maxlength="300" placeholder="e.g. 5kW inverter, 2 batteries, 8 panels"></label>
+      <label>Photos (optional, up to 3)<input name="photos" type="file" accept="image/jpeg,image/png,image/*" multiple><small>A photo of the inverter screen, error code or breaker board helps our technician prepare. Take photos from a safe distance.</small></label>
+      <ul class="thumbs" id="ticket-thumbs" aria-label="Selected photos"></ul>
       <fieldset class="contact"><legend>Your contact details</legend>
         <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
         <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" required></label>

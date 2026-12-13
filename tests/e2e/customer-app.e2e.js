@@ -8,7 +8,7 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await ctx.route(/fonts\.googleapis/,r=>r.abort());
   await ctx.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:`window.HC_CONFIG={apiUrl:'${API}',whatsapp:'233244358113'}`}));
   await ctx.route(API,async r=>{const body=JSON.parse(r.request().postData());calls.push(body);assert.equal(r.request().headers()['content-type'].startsWith('text/plain'),true);
-    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400}}[body.operation];
+    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.ticketPhoto':{photoId:'p1',count:1}}[body.operation];
     r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({success:true,data})});});
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
   // Referral link is remembered
@@ -42,7 +42,9 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   assert.match(await p.textContent('#finder-result h2'),/5,000 W/);
   // Report a problem and register a system
   await p.goto(BASE+'#/report');await p.fill('#ticket-form [name=description]','Battery drains in one hour');await p.fill('#ticket-form [name=name]','Esi');await p.fill('#ticket-form [name=phone]','0551112222');await p.fill('#ticket-form [name=location]','Kasoa');
-  await p.click('#ticket-form button[type=submit]');await p.waitForSelector('#ticket-form .result.ok');assert.match(await p.textContent('#ticket-form .result'),/HC-T-/);
+  await p.setInputFiles('#ticket-form [name=photos]',[{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==','base64')}]);await p.waitForSelector('#ticket-thumbs img');
+  await p.click('#ticket-form button[type=submit]');await p.waitForSelector('#ticket-form .result.ok >> text=photo attached');assert.match(await p.textContent('#ticket-form .result'),/HC-T-/);
+  const photo=calls.find(c=>c.operation==='portal.ticketPhoto');assert.equal(photo.payload.reference,'HC-T-261213-ABCDE');assert.equal(photo.payload.phone,'0551112222');assert(Buffer.from(photo.payload.base64,'base64')[0]===255,'sent as JPEG');
   await p.click('[data-tab=register]');await p.fill('#system-form [name=inverter]','Growatt 5kW');await p.fill('#system-form [name=name]','Esi');await p.fill('#system-form [name=phone]','0551112222');await p.fill('#system-form [name=location]','Kasoa');
   await p.click('#system-form button[type=submit]');await p.waitForSelector('#system-form .result.ok');
   // Referral join shows share link
@@ -54,5 +56,5 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   const p2=await b.newPage();await p2.route(/fonts\.googleapis/,r=>r.abort());await p2.goto(BASE+'#/report');
   await p2.fill('#ticket-form [name=description]','No power');await p2.fill('#ticket-form [name=name]','Esi');await p2.fill('#ticket-form [name=phone]','0551112222');await p2.fill('#ticket-form [name=location]','Kasoa');
   await p2.click('#ticket-form button[type=submit]');await p2.waitForSelector('#ticket-form .result.err a[href^="https://wa.me/233244358113"]');
-  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, WhatsApp fallback)');await b.close();
+  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, ticket photos, WhatsApp fallback)');await b.close();
 })().catch(e=>{console.error(e);process.exit(1);});

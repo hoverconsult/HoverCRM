@@ -189,6 +189,10 @@ main { flex: 1; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 24
 .safety { background: var(--warn-bg); color: #5C3800; padding: 12px 14px; border-radius: 8px; }
 .empty { background: #fff; border: 1px dashed #9DB0C3; border-radius: var(--r); padding: 24px; }
 
+.thumbs { list-style: none; display: flex; gap: 10px; padding: 0; margin: -4px 0 14px; flex-wrap: wrap; }
+.thumbs img { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+input[type=file] { padding: 10px; }
+
 /* Dialogs */
 dialog { border: 0; border-radius: 14px; padding: 24px; max-width: min(520px, 92vw); color: var(--navy); }
 dialog::backdrop { background: rgba(7,27,49,.6); }

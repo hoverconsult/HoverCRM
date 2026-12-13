@@ -47,11 +47,10 @@ Customers open the link and tap **Install app** (Android/Chrome/Edge) or **Share
   Keep the source workbooks out of this repo. It is public.
 - **Feasibility**: PASS = "Engineer checked", WARN = "Works with conditions" (conditions listed), FAIL = "Needs redesign" (no Buy button). The audit runs on typical specs until datasheets replace `Spec_Assumptions.csv` (Phase 4).
 - **Diagrams**: `customer-app/schematics/{package}.svg`, one per package, branded single-line diagrams. Each package page shows the material list beside its diagram plus a plain-language "What each part does" panel (panels, inverter, batteries, ATS, SPD, DC/AC breakers, bus bar, earthing).
-- **Security**: The public channel allows 7 operations and nothing else. Payloads are capped at 20 KB. A honeypot field catches bots. Writes are rate-limited (40 per minute overall, 8 per hour per phone number). Spreadsheet formula injection is neutralised. Referral status requires both code and phone. Commission approval and payment are owner-only.
+- **Security**: The public channel allows 8 operations and nothing else (7 in Phase 1, plus ticket photos). Payloads are capped at 20 KB, except photos at 2.9 MB. A honeypot field catches bots. Writes are rate-limited (40 per minute overall, 8 per hour per phone number). Spreadsheet formula injection is neutralised. Referral status requires both code and phone. Commission approval and payment are owner-only.
 
 ## Known limits (Phase 2 onward)
 
-- No staff-console screens for portal tabs yet. Work them directly in the sheet, or call the admin operations. Phase 2 adds the panel.
+- Staff-console panel and ticket photos: added in Phase 2, see [PHASE2_SETUP.md](PHASE2_SETUP.md).
 - A single price list. Multi-vendor pricing needs the Supplier Price Book (not in the project yet).
-- No photo upload on problem reports yet.
 - Commission basis is the estimate at request time. The owner sets APPROVED/PAID after the customer pays, and should adjust the amount in the sheet if the final invoice differs.
