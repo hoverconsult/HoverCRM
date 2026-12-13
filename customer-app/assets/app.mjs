@@ -256,16 +256,46 @@ async function simpleSubmit(e, op, describe) {
   if (d.installYear) d.installYear = Number(d.installYear);
   btn.disabled = true;
   try {
+    delete d.photos;
     const res = await api(op, d);
-    showResult(form, `<p><b>${op === 'portal.ticket' ? 'Problem report sent.' : 'System registered.'}</b> Your reference is <b>${esc(res.reference)}</b>. Keep it for follow-up.</p>`, true);
+    let extra = '';
+    if (op === 'portal.ticket' && ticketPhotos.length) {
+      showResult(form, `<p>Report sent (${esc(res.reference)}). Uploading photos…</p>`, true);
+      const sent = await sendTicketPhotos(res.reference, d.phone);
+      extra = sent === ticketPhotos.length ? ` ${sent} photo${sent === 1 ? '' : 's'} attached.` : ` ${sent} of ${ticketPhotos.length} photos attached; send the rest on WhatsApp with your reference.`;
+      ticketPhotos = []; $('#ticket-thumbs').innerHTML = '';
+    }
+    showResult(form, `<p><b>${op === 'portal.ticket' ? 'Problem report sent.' : 'System registered.'}</b> Your reference is <b>${esc(res.reference)}</b>. Keep it for follow-up.${esc(extra)}</p>`, true);
     form.reset();
   } catch (err) {
     showResult(form, `<p>${esc(errorText(err))}</p><a class="btn" href="${wa(describe(d))}" target="_blank" rel="noopener">Send on WhatsApp</a>`, false);
   } finally { btn.disabled = false; }
 }
+/* Ticket photos: resized in the browser to a JPEG under about 1 MB, then sent one by one after the ticket exists. */
+let ticketPhotos = [];
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  for (const q of [0.82, 0.7, 0.55]) { const url = c.toDataURL('image/jpeg', q); if (url.length < 1.4e6) return url; }
+  return c.toDataURL('image/jpeg', 0.45);
+}
+$('#ticket-form [name="photos"]').addEventListener('change', async e => {
+  const chosen = [...e.target.files].slice(0, 3);
+  ticketPhotos = [];
+  for (const f of chosen) { try { ticketPhotos.push(await shrink(f)); } catch {} }
+  $('#ticket-thumbs').innerHTML = ticketPhotos.map((u, i) => `<li><img src="${u}" alt="Selected photo ${i + 1}"></li>`).join('');
+  if (e.target.files.length > 3) $('#ticket-thumbs').insertAdjacentHTML('beforeend', '<li class="small">Only the first 3 photos are sent.</li>');
+});
+async function sendTicketPhotos(reference, phone) {
+  let sent = 0;
+  for (const url of ticketPhotos) { try { await api('portal.ticketPhoto', { reference, phone, base64: url.split(',')[1] }); sent++; } catch {} }
+  return sent;
+}
 $('#ticket-form').addEventListener('submit', e => simpleSubmit(e, 'portal.ticket', d => {
   const cat = $('#ticket-form [name="category"]').selectedOptions[0].text;
-  return `Hello Hover Consult. Problem report from ${d.name}, ${d.location}${d.gps ? ' (' + d.gps + ')' : ''}. ${cat}. Urgency: ${d.priority}. ${d.description}${d.systemSummary ? ' System: ' + d.systemSummary + '.' : ''}`;
+  return `Hello Hover Consult. Problem report from ${d.name}, ${d.location}${d.gps ? ' (' + d.gps + ')' : ''}. ${cat}. Urgency: ${d.priority}. ${d.description}${d.systemSummary ? ' System: ' + d.systemSummary + '.' : ''}${ticketPhotos.length ? ' I will attach photos here.' : ''}`;
 }));
 $('#system-form').addEventListener('submit', e => simpleSubmit(e, 'portal.registerSystem', d =>
   `Hello Hover Consult. Please register my system. ${d.name}, ${d.location}. Inverter: ${d.inverter || '-'}. Batteries: ${d.battery || '-'}. Panels: ${d.panels || '-'}. Installed by: ${d.installedBy}${d.installYear ? ', ' + d.installYear : ''}.`));

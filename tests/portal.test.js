@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'..','apps-script');
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'pricing-fixture.json'),'utf8'));
+const files=new Map();function folder(path){return {path,getSharingAccess:()=>'P',createFile:blob=>{const id='f'+files.size;files.set(id,{...blob,path});return {getId:()=>id};}};}
 const sheets=new Map(),cache=new Map(),props=new Map([['REFERRAL_COMMISSION_PCT','5']]);let audits=[];
 function sheet(name){const rows=[];return {rows,getRange:(r,c,h,w)=>({setValues:v=>{rows[r-1]=v[0].slice();},getValues:()=>[rows[r-1]||[]],setValue:v=>{rows[r-1][c-1]=v;}}),setFrozenRows:()=>{},appendRow:r=>rows.push(r.slice()),getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())}),getLastColumn:()=>rows[0]?rows[0].length:0};}
 const ctx={Date,JSON,Math,Number,String,Object,Array,Set,Map,console,
@@ -10,7 +11,9 @@ const ctx={Date,JSON,Math,Number,String,Object,Array,Set,Map,console,
   company_:()=>'HC',fail_:x=>{throw Error(x)},lock_:f=>f(),tokenHash_:x=>'h:'+x,prop_:k=>props.get(k)||'',safeCell_:v=>(typeof v==='string'&&/^[\s]*[=+@-]/.test(v)?"'"+v:v),
   config_:()=>({phone:'233244358113'}),pricingData_:()=>fixture,previewPricing_:(id,t)=>ctx.calculate_(id,t,fixture),
   requireRole_:(i,roles)=>{if(!i||!roles.includes(i.role))throw Error('FORBIDDEN');return {user_id:'u-'+i.role,role:i.role};},audit_:(...a)=>audits.push(a),
-  Utilities:{getUuid:()=>Math.random().toString(16).slice(2),formatDate:()=>'261213'},
+  Utilities:{getUuid:()=>Math.random().toString(16).slice(2),formatDate:()=>'261213',base64Decode:b=>[...Buffer.from(b,'base64')].map(x=>x>127?x-256:x),base64Encode:b=>Buffer.from(Array.isArray(b)?b.map(x=>x&255):b).toString('base64'),computeDigest:(a,b)=>[...require('crypto').createHash('sha256').update(Buffer.from(b.map(x=>x&255))).digest()],newBlob:(bytes,mime,name)=>({bytes,mime,name}),DigestAlgorithm:{SHA_256:1}},
+  DriveApp:{Access:{PRIVATE:'P'},getFolderById:()=>folder('root'),getFileById:id=>({getBlob:()=>({getBytes:()=>files.get(id).bytes})})},
+  folderChild_:(parent,name)=>folder(parent.path+'/'+name),
   CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v)})},
   PropertiesService:{getScriptProperties:()=>({setProperty:(k,v)=>props.set(k,v)})}};
 vm.createContext(ctx);
@@ -78,4 +81,27 @@ assert.equal(call('portal.referral.status',{code:j.code,phone:'0201234567'}).dat
 
 // Responses never carry cost/margin fields
 assert(!/cost|margin|supplier/i.test(vm.runInContext('JSON.stringify(PORTAL_SCHEMA)',ctx)));
-console.log('PASS: customer portal allowlist, pricing, feasibility guard, tickets, systems, referrals, rate limit and admin guards');
+
+// Ticket photos: reference + same phone, JPEG/PNG only, max 3, duplicates not stored twice
+const jpeg=Buffer.from([255,216,255,224,1,2,3,4,255,217]).toString('base64'),jpeg2=Buffer.from([255,216,255,224,9,9,9,9,255,217]).toString('base64');
+const tk=call('portal.ticket',{name:'Abena',phone:'0209998888',location:'Ho',category:'NO_POWER',description:'Dead since morning'}).data;
+assert.equal(call('portal.ticketPhoto',{reference:tk.reference,phone:'0201111111',base64:jpeg}).error.code,'NOT_FOUND','phone must match');
+assert.equal(call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:Buffer.from('GIF89a....').toString('base64')}).error.code,'INVALID_INPUT','only jpeg/png');
+let ph=call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:jpeg});assert.equal(ph.success,true);assert.equal(ph.data.count,1);
+assert.equal(call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:jpeg}).data.count,1,'duplicate not stored');
+call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:jpeg2});
+call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:Buffer.from([255,216,255,224,7,7,255,217]).toString('base64')});
+assert.equal(call('portal.ticketPhoto',{reference:tk.reference,phone:'0209998888',base64:Buffer.from([255,216,255,224,6,6,255,217]).toString('base64')}).error.code,'CONFLICT','max 3');
+assert([...files.values()].every(f=>f.path==='root/Portal/Tickets/'+tk.reference));
+assert.equal(call('portal.ticket',{...contact,phone:'0261231234',category:'OTHER',description:'x'.repeat(30000)}).error.code,'INVALID_INPUT','large payload only for photos');
+const tid=sheets.get('Portal_Tickets').rows.find(r=>r.includes(tk.reference))[1];
+assert.throws(()=>ctx.portalAdminRoute_({operation:'portal.ticketPhotos',payload:{ticketId:tid},identity:{role:'TECHNICIAN'}}),/FORBIDDEN/);
+const pics=ctx.portalAdminRoute_({operation:'portal.ticketPhotos',payload:{ticketId:tid},identity:{role:'SUPERVISOR'}});assert.equal(pics.length,3);assert.equal(pics[0].base64,jpeg);
+// Summary and commission adjustment
+call('portal.order',{name:'Yaa',phone:'0573334444',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true,referralCode:j.code});
+const sum=ctx.portalAdminRoute_({operation:'portal.summary',payload:{},identity:{role:'OWNER'}});assert(sum.newRequests>=3);assert(sum.openTickets>=2);assert.equal(sum.commissionPct,7);
+const pend=sheets.get('Referral_Commissions').rows.slice(1).find(r=>r[hdr.indexOf('status')]==='PENDING');
+assert(pend);{const adj=ctx.portalAdminRoute_({operation:'portal.adjustCommission',payload:{id:pend[1],basisPesewas:1000000},identity:{role:'OWNER'}});assert.equal(adj.commissionPesewas,Math.round(1000000*Number(pend[hdr.indexOf('commission_pct')])/100));}
+assert.throws(()=>ctx.portalAdminRoute_({operation:'portal.adjustCommission',payload:{id:cid,basisPesewas:1},identity:{role:'OWNER'}}),/CONFLICT/,'paid commission locked');
+assert.throws(()=>ctx.portalAdminRoute_({operation:'portal.adjustCommission',payload:{id:cid,basisPesewas:1},identity:{role:'SUPERVISOR'}}),/FORBIDDEN/);
+console.log('PASS: customer portal allowlist, pricing, feasibility guard, tickets, systems, referrals, rate limit, ticket photos, summary, commission adjustment and admin guards');
