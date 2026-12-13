@@ -1,0 +1,20 @@
+PASS AT01 500W backup gets ≥5kW/48V package — HC-INV-5K48
+PASS AT02 3kW/24V inverter retail-eligible, excluded from packages
+PASS AT03 5kW + 10×630W fails confirmed PV limit — 10×630W = 6.30kWp vs confirmed 6.2kW max PV
+PASS AT04a 5kW + 9×630W passes wattage check — 9×630W = 5.67kWp vs confirmed 6.2kW max PV
+PASS AT04b …but MPPT/string check UNVERIFIED and package not PASS
+PASS AT05 1kW × 8h not given a single 5.12kWh battery — 1× HC-BAT-1500-48
+PASS AT06 large bank with inadequate charging flagged (5kW rejected on charge power) — HC-INV-5K48 rejected: required charge power 8.9kW > 5kW rating (planning screen); Upsized 
+PASS AT07 daytime consumption deducted before battery replenishment — 17.01 → 8.12 kWh
+PASS AT08 24h autonomy runs full energy + charging assessment (hourly sim) — {'steady_state': True, 'min_soc_pct': 59.3, 'end_day_soc_pct': 79.7, 'unmet_kwh_3d': 0.0, 'daily_pv_kwh': 26.73, 'daily_load_dc_kwh': 26.67}
+PASS AT10 selling ref below procurement ref raises commercial exception — COMMERCIAL_EXCEPTION: HC-INV-12K48 selling ref GHS12,000 < procurement ref GHS12,500 (SUP-
+PASS INV01 168 packages regenerated
+PASS INV02 package IDs identical to v1
+PASS INV03 no package below 5kW / 48V / 5.12kWh
+PASS INV04 no 24V equipment in any v2 BoQ
+PASS INV05 nothing auto-approved or publishable
+PASS INV06 no 5kW package exceeds confirmed 6.2kW PV
+PASS INV07 battery autonomy never below requirement
+PASS INV08 v1 workbook unchanged (SHA-256)
+
+18/18 passed
