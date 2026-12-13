@@ -1,0 +1,2 @@
+// Internal helper; call only from authorized mutation handlers in later phases.
+function audit_(actor,action,related){const keys=SCHEMA.Audit_Log;const candidate={company_id:company_(),audit_id:Utilities.getUuid(),user_id:actor,actor_id:actor,action,related_id:related,entity_id:related,occurred_at:new Date().toISOString(),timestamp:new Date().toISOString()};append_('Audit_Log',Object.fromEntries(Object.entries(candidate).filter(([k])=>keys.includes(k))));}

@@ -1,0 +1,3 @@
+// Identity must be verified by the trusted gateway before signing.
+function staff_(identity){if(!identity||identity.email_verified!==true||typeof identity.sub!=='string'||!identity.sub||typeof identity.email!=='string')fail_('UNAUTHORIZED');const email=identity.email.toLowerCase();const users=records_('Users').filter(u=>String(u.email).toLowerCase()===email&&u.status==='ACTIVE');if(users.length!==1)fail_('FORBIDDEN');const u=users[0];if(u.identity_subject&&u.identity_subject!==identity.sub)fail_('FORBIDDEN');if(!u.identity_subject&&!(u.role==='OWNER'&&email===prop_('OWNER_EMAIL').toLowerCase()))fail_('FORBIDDEN');return u;}
+function requireRole_(identity,roles){const u=staff_(identity);if(!roles.includes(u.role))fail_('FORBIDDEN');return u;}
