@@ -1,0 +1,180 @@
+{
+ "meta": {
+  "source": "Hover_Consult_168_Package_BoQ_Approved.xlsx",
+  "built": "2026-12-13",
+  "currency": "GHS",
+  "moneyUnit": "pesewa",
+  "taxNote": "Prices exclude taxes; your formal quotation confirms applicable tax.",
+  "status": "PRELIMINARY"
+ },
+ "items": [
+  {
+   "sku": "HC-INV-15H24",
+   "item": "1.5kw 24v Hybrid Inverter",
+   "unit": "Unit",
+   "category": "Inverters",
+   "pricePesewas": 280000
+  },
+  {
+   "sku": "HC-INV-3K24",
+   "item": "3Kw 24V hybrid Inverter",
+   "unit": "Unit",
+   "category": "Inverters",
+   "pricePesewas": 450000
+  },
+  {
+   "sku": "HC-INV-5K48",
+   "item": "5kW 48V hybrid inverter",
+   "unit": "Unit",
+   "category": "Inverters",
+   "pricePesewas": 900000
+  },
+  {
+   "sku": "HC-INV-12K48",
+   "item": "12kw 48v hybrid Inverter",
+   "unit": "Unit",
+   "category": "Inverters",
+   "pricePesewas": 1200000
+  },
+  {
+   "sku": "HC-INV-10K48",
+   "item": "10Kw 48V Hybrid Inverter",
+   "unit": "Unit",
+   "category": "Inverters",
+   "pricePesewas": 1500000
+  },
+  {
+   "sku": "HC-BAT-512-48",
+   "item": "5.12 Kwh 48v LiFePO4 battery",
+   "unit": "Unit",
+   "category": "Batteries",
+   "pricePesewas": 1200000
+  },
+  {
+   "sku": "HC-BAT-720-24",
+   "item": "7.2kwh 24V LiFePO4 battery",
+   "unit": "Unit",
+   "category": "Batteries",
+   "pricePesewas": 1200000
+  },
+  {
+   "sku": "HC-BAT-1024-48",
+   "item": "10kwh 48v LiFePO4 battery",
+   "unit": "Unit",
+   "category": "Batteries",
+   "pricePesewas": 2100000
+  },
+  {
+   "sku": "HC-BAT-1500-48",
+   "item": "15Kwh 48v LiFePO4 battery",
+   "unit": "Unit",
+   "category": "Batteries",
+   "pricePesewas": 2400000
+  },
+  {
+   "sku": "HC-BAT-1440-24",
+   "item": "14.4Kwh 24v LiFePO4 battery",
+   "unit": "Unit",
+   "category": "Batteries",
+   "pricePesewas": 2400000
+  },
+  {
+   "sku": "HC-PV-550",
+   "item": "550w Solar Panel",
+   "unit": "Unit",
+   "category": "Solar panels",
+   "pricePesewas": 110000
+  },
+  {
+   "sku": "HC-PV-600",
+   "item": "600W Solar panel",
+   "unit": "Unit",
+   "category": "Solar panels",
+   "pricePesewas": 130000
+  },
+  {
+   "sku": "HC-PV-630",
+   "item": "630W Solar panel",
+   "unit": "Unit",
+   "category": "Solar panels",
+   "pricePesewas": 150000
+  },
+  {
+   "sku": "HC-PV-720",
+   "item": "720W Solar Panel",
+   "unit": "Unit",
+   "category": "Solar panels",
+   "pricePesewas": 160000
+  },
+  {
+   "sku": "HC-MNT-FAST",
+   "item": "Roof Fasteners",
+   "unit": "Lot",
+   "category": "Mounting",
+   "pricePesewas": 20000
+  },
+  {
+   "sku": "HC-MNT-PRO",
+   "item": "PV Mounting Profiles",
+   "unit": "Length",
+   "category": "Mounting",
+   "pricePesewas": 29000
+  },
+  {
+   "sku": "HC-MNT-RAIL",
+   "item": "Panel Mounting Rails",
+   "unit": "Set",
+   "category": "Mounting",
+   "pricePesewas": 36000
+  },
+  {
+   "sku": "HC-MNT-CLAMP",
+   "item": "Panel Clamps & Lockers",
+   "unit": "Lot",
+   "category": "Mounting",
+   "pricePesewas": 40000
+  },
+  {
+   "sku": "HC-PRO-AC",
+   "item": "AC Breaker Board",
+   "unit": "Unit",
+   "category": "Protection and switchgear",
+   "pricePesewas": 12000
+  },
+  {
+   "sku": "HC-EARTH",
+   "item": "Earthing System",
+   "unit": "Set",
+   "category": "Protection and switchgear",
+   "pricePesewas": 50000
+  },
+  {
+   "sku": "HC-PRO-DC",
+   "item": "DC Combiner Box",
+   "unit": "Unit",
+   "category": "Protection and switchgear",
+   "pricePesewas": 120000
+  },
+  {
+   "sku": "HC-CAB-MC4",
+   "item": "MC4 Connectors",
+   "unit": "Lot",
+   "category": "Cables and accessories",
+   "pricePesewas": 30000
+  },
+  {
+   "sku": "HC-CAB-BAT",
+   "item": "Battery Cables & Lugs",
+   "unit": "Lot",
+   "category": "Cables and accessories",
+   "pricePesewas": 60000
+  },
+  {
+   "sku": "HC-CAB-PV",
+   "item": "DC Solar Cable",
+   "unit": "Lot",
+   "category": "Cables and accessories",
+   "pricePesewas": 120000
+  }
+ ]
+}

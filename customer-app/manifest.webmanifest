@@ -1,0 +1,19 @@
+{
+  "name": "Solar Mall by Hover Consult",
+  "short_name": "Solar Mall",
+  "description": "Buy solar components, get an engineer-checked package with its wiring diagram, and report problems to Hover Consult.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071B31",
+  "theme_color": "#071B31",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Report a problem", "url": "./#/report" },
+    { "name": "Get a package", "url": "./#/packages" }
+  ]
+}

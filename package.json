@@ -1,0 +1,11 @@
+{
+  "name": "hovercrm",
+  "private": true,
+  "description": "Hover Consult CRM (Apps Script) and Solar Mall customer app",
+  "scripts": {
+    "test": "node tests/pricing.test.js && node tests/native.test.js && node tests/portal.test.js && node tests/router.test.js && node tests/customer-data.test.mjs",
+    "test:e2e": "node tests/e2e/customer-app.e2e.js",
+    "build:data": "python3 tools/build_customer_data.py data/Hover_Consult_168_Package_BoQ_Approved.xlsx data/feasibility.json customer-app/data",
+    "serve": "cd customer-app && python3 -m http.server 8765"
+  }
+}

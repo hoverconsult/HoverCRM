@@ -1,0 +1,97 @@
+// Pure helpers shared by the app and the tests. No DOM access here.
+export const money = p => new Intl.NumberFormat('en-GH', { style: 'currency', currency: 'GHS', maximumFractionDigits: 0 }).format(p / 100);
+
+export const TYPE_LABEL = { B: 'Backup only', BS: 'Solar and backup' };
+
+export function findPackage(packages, load, hours, type) {
+  return packages.find(p => p.load === Number(load) && p.hours === Number(hours) && p.type === type) || null;
+}
+
+export function options(packages, key) {
+  return [...new Set(packages.map(p => p[key]))].sort((a, b) => a - b);
+}
+
+export function estimate(pkg, customerType) {
+  if (!pkg || !['residential', 'institutional'].includes(customerType)) throw Error('Invalid selection');
+  const installation = pkg.installation[customerType];
+  return { materials: pkg.materialsPesewas, installation, total: pkg.materialsPesewas + installation };
+}
+
+// What a customer may do with a package, driven by the engineering audit.
+export function packageAction(pkg) {
+  const s = pkg?.feasibility?.status;
+  if (s === 'PASS') return { kind: 'PACKAGE', label: 'Request this package', tone: 'pass', badge: 'Engineer checked', summary: 'This combination works as listed. A site survey confirms cable runs and mounting.' };
+  if (s === 'WARN') return { kind: 'PACKAGE', label: 'Request this package', tone: 'warn', badge: 'Works with conditions', summary: 'This combination works, with the conditions below confirmed by our engineer at survey.' };
+  return { kind: 'REDESIGN', label: 'Request a corrected design', tone: 'fail', badge: 'Needs redesign', summary: 'We do not sell this combination as listed. Our engineer will send you a corrected design for the same load and backup time.' };
+}
+
+// Cart: [{sku, qty}] kept small and validated against the catalogue.
+export function cartAdd(cart, sku, qty = 1) {
+  const next = cart.map(l => ({ ...l }));
+  const line = next.find(l => l.sku === sku);
+  if (line) line.qty = Math.min(500, line.qty + qty); else next.push({ sku, qty: Math.max(1, Math.min(500, qty)) });
+  return next.filter(l => l.qty > 0);
+}
+export function cartSet(cart, sku, qty) {
+  const q = Math.max(0, Math.min(500, Math.floor(Number(qty) || 0)));
+  return cart.map(l => (l.sku === sku ? { ...l, qty: q } : l)).filter(l => l.qty > 0);
+}
+export function cartLines(cart, items) {
+  const bySku = new Map(items.map(i => [i.sku, i]));
+  return cart.filter(l => bySku.has(l.sku)).map(l => {
+    const i = bySku.get(l.sku);
+    return { ...i, qty: l.qty, amountPesewas: i.pricePesewas * l.qty };
+  });
+}
+export const cartTotal = lines => lines.reduce((s, l) => s + l.amountPesewas, 0);
+
+export function referralFromUrl(href) {
+  try {
+    const code = new URL(href).searchParams.get('ref');
+    return code && /^[A-Z0-9]{6,10}$/.test(code.toUpperCase()) ? code.toUpperCase() : '';
+  } catch { return ''; }
+}
+
+export function normalisePhone(v) {
+  let s = String(v || '').replace(/[\s()-]/g, '');
+  if (/^0\d{9}$/.test(s)) s = '233' + s.slice(1);
+  s = s.replace(/^\+/, '');
+  return /^233\d{9}$/.test(s) ? s : '';
+}
+
+export function whatsappLink(number, text) {
+  return 'https://wa.me/' + number + '?text=' + encodeURIComponent(text);
+}
+
+export function requestMessage(kind, { pkg, lines, contact, total, reference, referralCode }) {
+  const head = reference ? `Reference ${reference}. ` : '';
+  const who = contact?.name ? `My name is ${contact.name}${contact.location ? ', in ' + contact.location : ''}. ` : '';
+  const ref = referralCode ? ` Referral code ${referralCode}.` : '';
+  if (kind === 'COMPONENTS') {
+    const list = lines.map(l => `${l.qty} × ${l.item}`).join('; ');
+    return `Hello Hover Consult. ${head}${who}I would like to buy: ${list}. Estimate ${money(total)}.${ref}`;
+  }
+  const what = kind === 'REDESIGN' ? 'a corrected design for' : 'package';
+  return `Hello Hover Consult. ${head}${who}I would like ${what} ${pkg.id} (${pkg.load} W, ${pkg.hours} h, ${TYPE_LABEL[pkg.type]}). Estimate ${money(total)}.${ref}`;
+}
+
+// Plain-language explanations of each part a customer sees in a diagram.
+export const PARTS = [
+  { key: 'panel', name: 'Solar panels', text: 'Turn sunlight into DC electricity that charges your batteries and runs your loads during the day.' },
+  { key: 'inverter', name: 'Hybrid inverter', text: 'The heart of the system. Converts battery and solar DC into 230V AC for your home, and charges the batteries from solar, grid or generator.' },
+  { key: 'battery', name: 'Lithium (LiFePO4) batteries', text: 'Store energy for when the grid is off. A built-in BMS protects each battery from over-charge and over-discharge.' },
+  { key: 'ats', name: 'Changeover / ATS', text: 'Switches your supply between grid, generator and inverter automatically, so you never back-feed the grid.' },
+  { key: 'spd', name: 'Surge protection (SPD)', text: 'Diverts lightning and grid surges to earth before they reach your inverter and appliances.' },
+  { key: 'dcbreaker', name: 'DC breakers and isolators', text: 'Let a technician safely disconnect the panels or batteries, and trip if a DC fault draws too much current.' },
+  { key: 'acbreaker', name: 'AC breakers (MCB) and RCD', text: 'Protect each circuit in your distribution board. The RCD trips in milliseconds if current leaks to a person or to earth.' },
+  { key: 'busbar', name: 'Bus bar', text: 'A solid copper bar that joins several batteries in parallel with equal cable lengths, so they share load evenly.' },
+  { key: 'earthing', name: 'Earthing system', text: 'Earth rod and bonding cable that give fault and surge currents a safe path into the ground.' },
+];
+
+export function partsFor(pkg) {
+  const keys = new Set(['inverter', 'battery', 'ats', 'spd', 'dcbreaker', 'acbreaker', 'earthing']);
+  if (pkg.type === 'BS' || pkg.pvKwp > 0) keys.add('panel');
+  const batteries = pkg.lines.filter(l => l.role === 'battery').reduce((s, l) => s + l.qty, 0);
+  if (batteries > 1) keys.add('busbar');
+  return PARTS.filter(p => keys.has(p.key));
+}

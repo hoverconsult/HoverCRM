@@ -1,0 +1,1 @@
+function runSystemDiagnostics_(){const checks={};for(const [name,fn] of Object.entries({configuration:validateConfiguration_,schema:validateSchema_,pricing:validatePricingCatalog_})){try{checks[name]={pass:true,result:fn()};}catch(e){checks[name]={pass:false};}}return {version:VERSION,checks,productionReady:false};}

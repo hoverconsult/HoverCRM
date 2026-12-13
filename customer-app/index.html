@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071B31">
+<meta name="description" content="Buy solar components, choose an engineer-checked solar or backup package, and report a problem with your system. Hover Consult, Ghana.">
+<title>Solar Mall by Hover Consult</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="config.js"></script>
+<script type="module" src="assets/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/" aria-label="Solar Mall home">
+    <img src="assets/logo.png" alt="" width="44" height="44">
+    <span><b>Solar Mall</b><small>by Hover Consult</small></span>
+  </a>
+  <nav class="primary" aria-label="Main">
+    <a href="#/components">Buy components</a>
+    <a href="#/packages">Get a package</a>
+    <a href="#/report">Report a problem</a>
+    <a href="#/refer">Refer and earn</a>
+  </nav>
+  <div class="top-actions">
+    <a class="cart-link" href="#/cart" aria-label="Your list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cart-count" hidden>0</span></a>
+    <button id="install" class="btn ghost small" type="button" hidden>Install app</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- Home -->
+  <section data-view="home" class="view home">
+    <div class="hero">
+      <h1>Solar power you can see before you buy.</h1>
+      <p class="lede">Every package shows its full material list next to the wiring diagram, checked by our engineers. Pick parts, choose a package, or get help with a system you already own.</p>
+    </div>
+    <div class="busbar" role="list">
+      <a role="listitem" class="tap" href="#/components">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="10" width="34" height="22" rx="2"/><path d="M7 21h34M18.3 10v22M29.6 10v22M24 32v8M16 40h16"/></svg>
+        <b>Buy solar components</b>
+        <span>Panels, batteries, inverters and protection at our customer price list.</span>
+      </a>
+      <a role="listitem" class="tap" href="#/packages">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M15 30c3-10 6-10 9 0s6 10 9 0" /><circle cx="35" cy="13" r="1.6"/></svg>
+        <b>Get a package</b>
+        <span>Tell us your load and backup hours. See the price, materials and connection diagram.</span>
+      </a>
+      <a role="listitem" class="tap" href="#/report">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 6 13 27h10l-3 15 15-22H25z"/></svg>
+        <b>Report a problem</b>
+        <span>No power, battery draining, inverter alarm. Our service team picks it up.</span>
+      </a>
+    </div>
+    <div class="home-foot">
+      <div>
+        <h2>Already have a system?</h2>
+        <p>Register the equipment you own, even if another company installed it, so we can support and maintain it.</p>
+        <a class="btn ghost" href="#/report?tab=register">Register my system</a>
+      </div>
+      <div>
+        <h2>Refer a friend, earn a commission</h2>
+        <p>Share your personal link. When someone you refer buys from us, you earn a commission set by Hover Consult.</p>
+        <a class="btn ghost" href="#/refer">Get my referral link</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Components -->
+  <section data-view="components" class="view" hidden>
+    <div class="view-head">
+      <h1>Buy solar components</h1>
+      <p>Customer prices in Ghana cedis. Prices exclude taxes and installation; we confirm stock and the final price before you pay.</p>
+    </div>
+    <div class="filters" id="cat-filters" role="tablist" aria-label="Component category"></div>
+    <div id="catalogue" class="catalogue"></div>
+  </section>
+
+  <!-- Packages finder -->
+  <section data-view="packages" class="view" hidden>
+    <div class="view-head">
+      <h1>Get a package</h1>
+      <p>Choose what you need to power and for how long. Each package comes with its material list and connection diagram.</p>
+    </div>
+    <form id="finder" class="finder">
+      <label>Load you want to power<select id="f-load"></select><small>Add up the watts of what you run at the same time. A fridge is about 150 W, a 1.5 HP AC about 1,200 W.</small></label>
+      <label>Backup time<select id="f-hours"></select></label>
+      <fieldset class="seg"><legend>System</legend>
+        <label><input type="radio" name="f-type" value="B" checked> Backup only</label>
+        <label><input type="radio" name="f-type" value="BS"> Solar and backup</label>
+      </fieldset>
+      <fieldset class="seg"><legend>Customer</legend>
+        <label><input type="radio" name="f-cust" value="residential" checked> Home</label>
+        <label><input type="radio" name="f-cust" value="institutional"> Business or institution</label>
+      </fieldset>
+    </form>
+    <div id="finder-result" aria-live="polite"></div>
+  </section>
+
+  <!-- Package detail -->
+  <section data-view="package" class="view" hidden>
+    <div id="pkg"></div>
+  </section>
+
+  <!-- Cart -->
+  <section data-view="cart" class="view narrow" hidden>
+    <div class="view-head"><h1>Your list</h1></div>
+    <div id="cart"></div>
+  </section>
+
+  <!-- Report -->
+  <section data-view="report" class="view narrow" hidden>
+    <div class="view-head">
+      <h1>Report a problem</h1>
+      <p>Tell us what is happening. You get a reference number, and our service team contacts you.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Service request type">
+      <button role="tab" type="button" data-tab="problem" aria-selected="true">Report a problem</button>
+      <button role="tab" type="button" data-tab="register" aria-selected="false">Register my system</button>
+    </div>
+    <form id="ticket-form" class="form" data-panel="problem" novalidate>
+      <p class="safety">For your safety, do not open the inverter or battery, and do not climb onto the roof. If you smell burning or see smoke, switch off the main breaker and call us.</p>
+      <label>What is happening?
+        <select name="category" required>
+          <option value="NO_POWER">No power from the system</option>
+          <option value="BATTERY">Battery drains fast or will not charge</option>
+          <option value="INVERTER_ALARM">Inverter alarm, beeping or error code</option>
+          <option value="SOLAR_LOW">Solar is producing less than usual</option>
+          <option value="BREAKER_TRIPS">Breaker keeps tripping</option>
+          <option value="MAINTENANCE">I want routine maintenance or cleaning</option>
+          <option value="UPGRADE">I want to add panels or batteries</option>
+          <option value="OTHER">Something else</option>
+        </select></label>
+      <label>How urgent is it?
+        <select name="priority"><option value="NORMAL">It can wait a few days</option><option value="URGENT">Today or tomorrow</option><option value="EMERGENCY">Emergency: smoke, burning smell, sparks</option></select></label>
+      <label>Describe the problem<textarea name="description" rows="4" maxlength="2000" required placeholder="What you see, when it started, any error code on the screen"></textarea></label>
+      <label>Who installed the system?
+        <select name="installedBy"><option value="HOVER">Hover Consult</option><option value="OTHER">Another company</option><option value="UNKNOWN">I am not sure</option></select></label>
+      <label>System details (optional)<input name="systemSummary" maxlength="300" placeholder="e.g. 5kW inverter, 2 batteries, 8 panels"></label>
+      <fieldset class="contact"><legend>Your contact details</legend>
+        <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
+        <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" required></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label>Location or address<input name="location" maxlength="300" placeholder="Area, town" required></label>
+        <label>GhanaPost GPS (optional)<input name="gps" maxlength="30" placeholder="GA-123-4567"></label>
+      </fieldset>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">Send problem report</button>
+      <div class="result" aria-live="polite"></div>
+    </form>
+    <form id="system-form" class="form" data-panel="register" hidden novalidate>
+      <p>Write what is on the labels of your equipment. Brand and size are enough.</p>
+      <label>Inverter<input name="inverter" maxlength="200" placeholder="e.g. Growatt SPF 5000 ES, 5kW 48V"></label>
+      <label>Batteries<input name="battery" maxlength="200" placeholder="e.g. 2 × 5.12kWh 48V lithium"></label>
+      <label>Solar panels<input name="panels" maxlength="200" placeholder="e.g. 8 × 550W"></label>
+      <label>Other equipment (optional)<input name="otherEquipment" maxlength="500" placeholder="Changeover, charge controller, generator"></label>
+      <label>Who installed it?<select name="installedBy"><option value="HOVER">Hover Consult</option><option value="OTHER">Another company</option><option value="UNKNOWN">I am not sure</option></select></label>
+      <label>Year installed (optional)<input name="installYear" inputmode="numeric" maxlength="4" placeholder="2024"></label>
+      <fieldset class="contact"><legend>Your contact details</legend>
+        <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
+        <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" required></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label>Location or address<input name="location" maxlength="300" required></label>
+        <label>GhanaPost GPS (optional)<input name="gps" maxlength="30"></label>
+      </fieldset>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">Register my system</button>
+      <div class="result" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- Refer -->
+  <section data-view="refer" class="view narrow" hidden>
+    <div class="view-head">
+      <h1>Refer and earn</h1>
+      <p id="refer-intro">Share your link with friends, family or businesses. When someone you refer buys a package or components from us, you earn a commission on that sale once they have paid.</p>
+    </div>
+    <div id="refer-mine" hidden></div>
+    <form id="refer-form" class="form" novalidate>
+      <label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>
+      <label>Phone (WhatsApp, for commission payment)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" required></label>
+      <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+      <label class="check"><input type="checkbox" name="consent" required> I agree that Hover Consult may contact me about referrals and commission payments.</label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">Get my referral link</button>
+      <div class="result" aria-live="polite"></div>
+    </form>
+    <details class="status-check">
+      <summary>Check my referral earnings</summary>
+      <form id="refer-status" class="form inline" novalidate>
+        <label>Referral code<input name="code" maxlength="10" required></label>
+        <label>Phone<input name="phone" type="tel" inputmode="tel" required></label>
+        <button class="btn ghost" type="submit">Check earnings</button>
+        <div class="result" aria-live="polite"></div>
+      </form>
+    </details>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="App">
+  <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="#/components"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="11" rx="1"/><path d="M3 10.5h18M9 5v11M15 5v11M12 16v4"/></svg>Components</a>
+  <a href="#/packages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 15c1.5-5 3-5 4 0s2.5 5 4 0"/></svg>Packages</a>
+  <a href="#/report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3 6.5 13.5h5L10 21l7.5-11h-5z"/></svg>Report</a>
+  <a href="#/refer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="7" r="2.3"/><path d="M3 20c.6-3.4 2.6-5 5-5s4.4 1.6 5 5M14 14.5c.9-.9 1.9-1.3 3-1.3 2 0 3.6 1.4 4 4.3"/></svg>Refer</a>
+</nav>
+
+<footer class="foot">
+  <p>Hover Consult, Ghana. Solar, power backup and energy consulting.</p>
+  <p><a id="foot-wa" href="#">Message us on WhatsApp</a></p>
+</footer>
+
+<dialog id="install-help">
+  <h2>Install the Solar Mall app</h2>
+  <p id="install-text"></p>
+  <form method="dialog"><button class="btn">Done</button></form>
+</dialog>
+<dialog id="zoom" class="zoom">
+  <form method="dialog"><button class="btn ghost small" aria-label="Close diagram">Close</button></form>
+  <img alt="">
+</dialog>
+</body>
+</html>
