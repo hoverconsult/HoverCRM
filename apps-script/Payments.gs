@@ -68,6 +68,8 @@ function payAudit_(actor,action,entity,before,after){
 /* ---------- numbering (inside lock_ by callers) ---------- */
 function paySeq_(kind){const y=Utilities.formatDate(new Date(),'Africa/Accra','yyyy'),props=PropertiesService.getScriptProperties(),k='PAY_SEQ:'+kind+':'+y,n=Number(props.getProperty(k)||0)+1;props.setProperty(k,String(n));return 'HC-'+kind+'-'+y+'-'+String(n).padStart(6,'0');}
 function payRef_(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a.charAt(Math.floor(Math.random()*a.length));return 'HC-P-'+Utilities.formatDate(new Date(),'Africa/Accra','yyMMdd')+'-'+s;}
+// Link hashes are stored with an 'H' prefix so a hash can never start with - + = @ (which Sheets input handling would treat specially).
+function payLinkHash_(t){return 'H'+tokenHash_(t);}
 function payToken_(){return hmac_(id_()+id_()+Date.now()+Math.random(),prop_('TOKEN_SIGNING_SECRET'));}
 
 /* ---------- ledger ---------- */
@@ -116,7 +118,7 @@ function payInvoiceCreate_(p,u){
 function payLinkIssue_(p,u){
   const inv=payOne_('Pay_Invoices','invoice_id',p.invoiceId);if(inv.status==='CANCELLED')fail_('CONFLICT');
   const s=paySettings_(),days=p.days===undefined?s.linkDays:payInt_(p.days,1,365),token=payToken_(),exp=new Date(Date.now()+days*86400000).toISOString();
-  return lock_(()=>{const row=payAdd_('Pay_Links',{link_id:id_(),invoice_id:inv.invoice_id,token_hash:tokenHash_(token),created_at:payNow_(),created_by:u.user_id,expires_at:exp});payAudit_(u.user_id,'PAY_LINK_ISSUED',inv.invoice_id,undefined,{link_id:row.link_id,expires_at:exp});
+  return lock_(()=>{const row=payAdd_('Pay_Links',{link_id:id_(),invoice_id:inv.invoice_id,token_hash:payLinkHash_(token),created_at:payNow_(),created_by:u.user_id,expires_at:exp});payAudit_(u.user_id,'PAY_LINK_ISSUED',inv.invoice_id,undefined,{link_id:row.link_id,expires_at:exp});
     // Token goes in the URL fragment so it is never sent to GitHub Pages or in a Referer header.
     return {linkId:row.link_id,token,expiresAt:exp,url:s.portalUrl.replace(/#.*$/,'').replace(/\/?$/,'/')+'#/pay/'+token,invoiceNo:inv.invoice_no};});
 }
@@ -142,10 +144,10 @@ function payAccountDefault_(p,u){return lock_(()=>{const a=payOne_('Pay_Accounts
 function payLimit_(bucket,max,seconds){const c=CacheService.getScriptCache(),k='pay:'+bucket,n=Number(c.get(k)||0);if(n>=max)fail_('RETRYABLE');c.put(k,String(n+1),seconds);}
 function payContext_(token){
   if(typeof token!=='string'||!/^[-_a-zA-Z0-9]{43}$/.test(token))fail_('UNAUTHORIZED');
-  const h=tokenHash_(token),links=payRows_('Pay_Links').filter(l=>equal_(String(l.token_hash),h));if(links.length!==1)fail_('UNAUTHORIZED');
+  const h=payLinkHash_(token),links=payRows_('Pay_Links').filter(l=>equal_(String(l.token_hash),h));if(links.length!==1)fail_('UNAUTHORIZED');
   const link=links[0];if(link.revoked_at||!(Date.parse(link.expires_at)>Date.now()))fail_('UNAUTHORIZED');
   const inv=payOne_('Pay_Invoices','invoice_id',link.invoice_id);if(inv.status==='CANCELLED')fail_('UNAUTHORIZED');
-  payLimit_('t:'+h.slice(0,16)+':'+Math.floor(Date.now()/3600000),200,3700);return {link,inv,h};
+  payLimit_('t:'+h.slice(1,17)+':'+Math.floor(Date.now()/3600000),200,3700);return {link,inv,h};
 }
 const PAY_STATUS_TEXT={SUBMITTED:'Started, not yet confirmed',PENDING_VERIFICATION:'Received, waiting for finance check',UNDER_REVIEW:'Being checked by finance',VERIFIED:'Verified',REJECTED:'Not accepted',DUPLICATE:'Already received (duplicate)',REVERSED:'Reversed',REFUNDED:'Refunded'};
 function payView_(p){

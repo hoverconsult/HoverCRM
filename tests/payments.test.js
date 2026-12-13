@@ -7,7 +7,9 @@ const results=[];const check=(name,fn)=>{cache.clear();fn();results.push(name);}
 /* ---------- stand-in services ---------- */
 const sheets=new Map(),cache=new Map(),audits=[],mails=[];let lockDepth=0,lockCalls=0;
 const props=new Map([['TOKEN_SIGNING_SECRET','t'.repeat(43)],['API_SIGNING_SECRET','a'.repeat(43)],['DRIVE_ROOT_ID','root'],['OWNER_EMAIL','owner@hc.test']]);
-function sheet(){const rows=[];return {rows,getRange:(r,c)=>({setValues:v=>{rows[r-1]=v[0].slice();},setValue:v=>{rows[r-1][c-1]=v;}}),setFrozenRows:()=>{},appendRow:r=>rows.push(r.slice()),getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())})};}
+// Like Sheets: a leading apostrophe forces text and is not part of the stored value.
+const cell=v=>typeof v==='string'&&v[0]==="'"?v.slice(1):v;
+function sheet(){const rows=[];return {rows,getRange:(r,c)=>({setValues:v=>{rows[r-1]=v[0].slice();},setValue:v=>{rows[r-1][c-1]=cell(v);}}),setFrozenRows:()=>{},appendRow:r=>rows.push(r.map(cell)),getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())})};}
 const files=new Map();
 function folder(p){return {path:p,getSharingAccess:()=>'PRIVATE',createFile:blob=>{const id='file'+files.size;const f={...blob,path:p,access:'ANYONE_WITH_LINK'};files.set(id,f);return {getId:()=>id,setSharing:(a,perm)=>{f.access=a;f.permission=perm;},getSharingAccess:()=>f.access};}};}
 // Paystack sandbox: transactions keyed by reference. Anything else is "not found".
@@ -64,7 +66,7 @@ check('Customer links are random 43-char tokens; invoice numbers are sequential 
   const a=invoice(1000000),b=invoice(500000);
   assert.match(a.token,/^[-_A-Za-z0-9]{43}$/);assert.notEqual(a.token,b.token);
   assert.match(a.inv.invoice_no,/^HC-INV-\d{4}-000001$/);assert.match(b.inv.invoice_no,/^HC-INV-\d{4}-000002$/);
-  assert.ok(!rows('Pay_Links').some(l=>l.token_hash===a.token),'token stored only as hash');
+  assert.ok(!rows('Pay_Links').some(l=>String(l.token_hash).includes(a.token)),'token stored only as hash');
   assert.match(a.link.url,/#\/pay\/[-_A-Za-z0-9]{43}$/,'token travels in the URL fragment');
 });
 
