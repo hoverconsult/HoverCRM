@@ -263,7 +263,7 @@ function payReconcileJob(){
 }
 // Run once from the editor to schedule payReconcileJob every 15 minutes. Idempotent and throttled,
 // because public (non-underscore) functions can also be called from the web page.
-function payInstallTrigger(){const c=CacheService.getScriptCache();if(c.get('pay:trigger'))return 'already scheduled recently';c.put('pay:trigger','1',3600);for(const t of ScriptApp.getProjectTriggers())if(t.getHandlerFunction()==='payReconcileJob')ScriptApp.deleteTrigger(t);ScriptApp.newTrigger('payReconcileJob').timeBased().everyMinutes(15).create();return 'payReconcileJob scheduled every 15 minutes';}
+function payInstallTrigger(){const c=CacheService.getScriptCache();if(c.get('pay:trigger'))return 'already scheduled recently';for(const t of ScriptApp.getProjectTriggers())if(t.getHandlerFunction()==='payReconcileJob')ScriptApp.deleteTrigger(t);ScriptApp.newTrigger('payReconcileJob').timeBased().everyMinutes(15).create();c.put('pay:trigger','1',3600);return 'payReconcileJob scheduled every 15 minutes';}
 
 /* ---------- finance verification ---------- */
 // Must be called inside lock_. Creates allocations, marks VERIFIED, issues receipt, notifies.

@@ -4,13 +4,13 @@ const cfg = () => window.HC_CONFIG || {};
 
 export const apiReady = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cfg().apiUrl || '');
 
-export async function api(operation, payload = {}) {
+export async function api(operation, payload = {}, channel = 'customer') {
   if (!apiReady()) throw Object.assign(Error('OFFLINE'), { code: 'NOT_CONFIGURED' });
   const res = await fetch(cfg().apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ channel: 'customer', operation, payload }),
-    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify({ channel, operation, payload }),
+    signal: AbortSignal.timeout(channel === 'pay' ? 90000 : 30000),
   });
   if (!res.ok) throw Object.assign(Error('HTTP ' + res.status), { code: 'UNAVAILABLE' });
   const out = await res.json();
