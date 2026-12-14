@@ -11,15 +11,33 @@ export function options(packages, key) {
   return [...new Set(packages.map(p => p[key]))].sort((a, b) => a - b);
 }
 
+// Engineered packages carry a price only once the owner approves it (pkg.price); otherwise null.
 export function estimate(pkg, customerType) {
   if (!pkg || !['residential', 'institutional'].includes(customerType)) throw Error('Invalid selection');
-  const installation = pkg.installation[customerType];
-  return { materials: pkg.materialsPesewas, installation, total: pkg.materialsPesewas + installation };
+  if (pkg.price) return { total: pkg.price[customerType] };
+  if (pkg.installation) { const installation = pkg.installation[customerType]; return { materials: pkg.materialsPesewas, installation, total: pkg.materialsPesewas + installation }; }
+  return null;
+}
+
+// Nearest standard package at or above what the customer needs (Route 3 offline fallback).
+export function nearestPackage(packages, loadW, hours, type) {
+  const loads = options(packages, 'load'), hrs = options(packages, 'hours');
+  const l = loads.find(x => x >= Number(loadW)), h = hrs.find(x => x >= Number(hours));
+  return l && h ? findPackage(packages, l, h, type) : null;
+}
+
+// R21: retail purchases may mix voltage classes; warn, never block.
+export function voltageWarning(lines) {
+  const classes = [...new Set(lines.filter(l => l.system && /^(INV|BAT)$/.test(l.sku.split('-')[1])).map(l => l.system))];
+  return classes.length > 1 ? `Your list mixes ${classes.join(' and ')} inverters or batteries. These do not work together; message us if you are not sure.` : '';
 }
 
 // What a customer may do with a package, driven by the engineering audit.
 export function packageAction(pkg) {
   const s = pkg?.feasibility?.status;
+  if (s === 'UNVERIFIED') return { kind: 'ENGINEERED', label: 'Request a quotation', tone: 'warn', badge: 'Datasheet check pending', summary: 'This design follows our 5 kW / 48 V engineering rules. Before we quote, our engineer confirms the exact equipment ratings from the manufacturer\'s datasheets.' };
+  if (s === 'ENGINEERING_REVIEW_REQUIRED') return { kind: 'ENGINEERED', label: 'Request an engineered design', tone: 'warn', badge: 'Engineer designs it', summary: 'This size needs a design our engineer completes for your site. Send your details and we prepare the design and quotation.' };
+  if (s === 'CONDITIONAL') return { kind: 'PACKAGE', label: 'Request this package', tone: 'warn', badge: 'Works with conditions', summary: 'This design works, with the conditions below confirmed by our engineer at survey.' };
   if (s === 'PASS') return { kind: 'PACKAGE', label: 'Request this package', tone: 'pass', badge: 'Engineer checked', summary: 'This combination works as listed. A site survey confirms cable runs and mounting.' };
   if (s === 'WARN') return { kind: 'PACKAGE', label: 'Request this package', tone: 'warn', badge: 'Works with conditions', summary: 'This combination works, with the conditions below confirmed by our engineer at survey.' };
   return { kind: 'REDESIGN', label: 'Request a corrected design', tone: 'fail', badge: 'Needs redesign', summary: 'We do not sell this combination as listed. Our engineer will send you a corrected design for the same load and backup time.' };
@@ -71,8 +89,9 @@ export function requestMessage(kind, { pkg, lines, contact, total, reference, re
     const list = lines.map(l => `${l.qty} × ${l.item}`).join('; ');
     return `Hello Hover Consult. ${head}${who}I would like to buy: ${list}. Estimate ${money(total)}.${ref}`;
   }
-  const what = kind === 'REDESIGN' ? 'a corrected design for' : 'package';
-  return `Hello Hover Consult. ${head}${who}I would like ${what} ${pkg.id} (${pkg.load} W, ${pkg.hours} h, ${TYPE_LABEL[pkg.type]}). Estimate ${money(total)}.${ref}`;
+  const what = kind === 'REDESIGN' ? 'a corrected design for' : kind === 'ENGINEERED' ? 'a quotation for' : 'package';
+  const est = total ? ` Estimate ${money(total)}.` : '';
+  return `Hello Hover Consult. ${head}${who}I would like ${what} ${pkg.id} (${pkg.load} W, ${pkg.hours} h, ${TYPE_LABEL[pkg.type]}).${est}${ref}`;
 }
 
 // Plain-language explanations of each part a customer sees in a diagram.

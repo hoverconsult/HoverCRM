@@ -28,6 +28,7 @@ class Catalogue:
         for r in rd('equipment_specifications.csv'):
             self.specs[(r['sku'], r['field'])] = r
         self.suppliers = rd('supplier_products.csv')
+        self.owner_prices = {r['sku']: r for r in rd('owner_prices.csv')} if os.path.exists(os.path.join(d, 'owner_prices.csv')) else {}
         R = json.load(open(rules))
         self.P = {k: v['value'] for k, v in R['params'].items()}
         self.rules = R
@@ -43,8 +44,21 @@ class Catalogue:
             return r['value'], r['status']
 
     def price(self, sku):
+        """Selling price used: owner-confirmed price if any, else the v1 historical selling reference."""
+        if sku in self.owner_prices:
+            return float(self.owner_prices[sku]['selling_price_ghs'])
         v = self.items[sku]['historical_selling_ref_ghs']
         return float(v) if v not in ('', None) else None
+
+    def price_basis(self, sku):
+        if sku in self.owner_prices:
+            return 'OWNER_CONFIRMED'
+        return 'HISTORICAL_REF_UNCONFIRMED' if self.items[sku]['historical_selling_ref_ghs'] not in ('', None) else 'MISSING_PRICE'
+
+    def provenance(self, status):
+        """R24 provenance class of a spec status."""
+        return {'DATASHEET': 'MANUFACTURER_VERIFIED', 'OWNER_CONFIRMED': 'OWNER_CONFIRMED', 'CATALOGUE_NAME': 'OWNER_CATALOGUE',
+                'CATALOGUE_NOTE': 'OWNER_CATALOGUE', 'CLASS_ONLY': 'ENGINEERING_ASSUMPTION'}.get(status, 'UNKNOWN')
 
     def rating(self, sku):
         return float(self.items[sku]['nominal_rating'])
@@ -192,10 +206,10 @@ def design(C, load_w, hours, typ, daytime_load_kwh=None):
     # ------------------------------------------------------------------------------- rules ---
     F = []
     add = lambda rid, st, msg: F.append(dict(rule_id=rid, status=st, message=msg))
-    add('P01_MIN_INVERTER', 'PASS' if rated * 1000 >= P['MIN_PACKAGE_INVERTER_W'] else 'FAIL', f'{rated:g}kW inverter')
+    add('R18_PACKAGE_MINIMUM_INVERTER', 'PASS' if rated * 1000 >= P['MIN_PACKAGE_INVERTER_W'] else 'FAIL', f'{rated:g}kW inverter')
     iv, bv = C.spec(chosen, 'battery_v_class')[0], C.spec(bat, 'nominal_v')[0]
-    add('P02_48V_ARCHITECTURE', 'PASS' if iv == 48 and bv == 48 else 'FAIL', f'inverter {iv:g}V class, battery {bv:g}V class')
-    add('P03_MIN_BATTERY', 'PASS' if bkwh >= P['MIN_PACKAGE_BATTERY_KWH'] else 'FAIL', f'{bkwh:g}kWh nominal')
+    add('R19_PACKAGE_BATTERY_ARCHITECTURE', 'PASS' if iv == 48 and bv == 48 else 'FAIL', f'inverter {iv:g}V class, battery {bv:g}V class')
+    add('R20_PACKAGE_MINIMUM_BATTERY', 'PASS' if bkwh >= P['MIN_PACKAGE_BATTERY_KWH'] else 'FAIL', f'{bkwh:g}kWh nominal')
     add('R01_VOLTAGE_MATCH', 'PASS' if iv == bv else 'FAIL', 'voltage class match (exact nominal V MISSING)')
     lr = L / rated
     add('R02_INVERTER_LOADING', 'FAIL' if lr > 1 else 'CONDITIONAL' if lr > P['INV_LOAD_TARGET'] else 'PASS',
@@ -247,9 +261,12 @@ def design(C, load_w, hours, typ, daytime_load_kwh=None):
         add('R11_BATTERY_PARALLEL', 'UNVERIFIED', f'{bn} modules; BMS parallel limit MISSING')
     add('R12_BMS_COMMS', 'UNVERIFIED', 'battery BMS protocol and inverter compatibility list MISSING')
     if not envelope_ok:
-        add('R13_LOAD_ENVELOPE', 'ENGINEERING_REVIEW_REQUIRED', '; '.join(reasons) + ' → split/parallel or commercial-class design')
+        add('R22_CHARGER_DRIVEN_INVERTER_SELECTION', 'ENGINEERING_REVIEW_REQUIRED', '; '.join(reasons) + ' → split/parallel, supplementary charging or commercial-class design')
     else:
-        add('R13_LOAD_ENVELOPE', 'CONDITIONAL' if chosen != band else 'PASS', '; '.join(reasons) or 'within band')
+        add('R22_CHARGER_DRIVEN_INVERTER_SELECTION', 'CONDITIONAL' if chosen != band else 'PASS',
+            '; '.join(reasons) if chosen != band else f'{band} meets charge ({charge_need_kw:.1f}kW screen) and PV needs')
+    add('R13_LOAD_ENVELOPE', 'ENGINEERING_REVIEW_REQUIRED' if band is None else 'PASS',
+        f'load {load_w}W above 9,600W band' if band is None else f'load {load_w}W within §8 bands')
     add('R14_PROTECTION_BOQ', 'CONDITIONAL', 'battery DC breaker, AC SPD, ATS' + (', PV isolator + DC SPD' if typ == 'BS' else '')
         + ' have no approved SKU/price; site BoQ required')
     # expansion readiness
@@ -259,7 +276,16 @@ def design(C, load_w, hours, typ, daytime_load_kwh=None):
         exp_msg = f'PV headroom {head / 1000:.2f}kW (+{extra} panels of same model, subject to string design)'
     else:
         exp_msg = 'PV headroom unknown (max PV input MISSING)'
-    add('P04_EXPANSION_READINESS', 'UNVERIFIED', exp_msg + '; battery headroom unknown (BMS parallel limit MISSING)')
+    add('R23_EXPANSION_READINESS', 'UNVERIFIED', exp_msg + f'; inverter output headroom {max(0.0, rated * P["INV_LOAD_TARGET"] - L):.1f}kW to 80% loading'
+        + '; battery headroom unknown (BMS parallel limit MISSING)')
+    used = [(chosen, f) for f in ('rated_ac_w', 'battery_v_class', 'pv_max_w', 'surge_w', 'max_total_charge_a', 'mppt_v_max')] + \
+           [(bat, f) for f in ('nominal_kwh', 'nominal_v', 'cont_discharge_a', 'max_charge_a', 'parallel_max', 'bms_protocol')] + \
+           ([(pan, f) for f in ('rated_w', 'voc_v', 'isc_a', 'temp_coeff_voc_pct_c')] if pan else [])
+    prov = {}
+    for sku, f in used:
+        k = C.provenance(C.spec(sku, f)[1]); prov[k] = prov.get(k, 0) + 1
+    add('R24_SPECIFICATION_PROVENANCE', 'UNVERIFIED' if prov.get('UNKNOWN') or prov.get('ENGINEERING_ASSUMPTION') else 'PASS',
+        ', '.join(f'{k} {v}' for k, v in sorted(prov.items())) + ' (mandatory inputs used by this design)')
 
     status = worst([f['status'] for f in F])
     blocking = [f['rule_id'] for f in F if f['status'] == status] if status != 'PASS' else []
@@ -304,8 +330,8 @@ def boq_lines(C, d):
         p = C.price(sku)
         cand = C.procurement_candidate(sku)
         out.append(dict(sku=sku, item=C.items[sku]['item'], qty=q, unit=C.items[sku]['unit'],
-                        hist_unit_ref_ghs=p, hist_amount_ghs=(p * q if p is not None else None),
-                        basis='PRICED_REFERENCE' if p is not None else 'MISSING_PRICE',
+                        unit_selling_ghs=p, amount_selling_ghs=(p * q if p is not None else None),
+                        basis='PRICED_REFERENCE' if p is not None else 'MISSING_PRICE', price_basis=C.price_basis(sku),
                         qty_basis='HISTORICAL_ALLOWANCE (site survey required)' if C.items[sku]['equipment_class'] not in ('inverter', 'battery', 'panel') else 'ENGINE_SIZED',
                         procurement_ref_ghs=float(cand['procurement_price_ghs']) if cand else None,
                         procurement_ref_id=cand['supplier_product_id'] if cand else ''))
@@ -314,31 +340,46 @@ def boq_lines(C, d):
 
 def commercial(C, d, lines):
     P = C.P
-    mats = sum(l['hist_amount_ghs'] or 0 for l in lines)
+    mats = sum(l['amount_selling_ghs'] or 0 for l in lines)
     inst_rate = float(C.items['HC-LAB-RES']['historical_selling_ref_ghs'])
     inst = round(mats * inst_rate)
     hw = [l for l in lines if C.items[l['sku']]['equipment_class'] in ('inverter', 'battery', 'panel')]
-    hw_sell = sum(l['hist_amount_ghs'] for l in hw)
+    hw_sell = sum(l['amount_selling_ghs'] for l in hw)
     covered = [l for l in hw if l['procurement_ref_ghs'] is not None]
-    cov_sell = sum(l['hist_amount_ghs'] for l in covered)
+    cov_sell = sum(l['amount_selling_ghs'] for l in covered)
     cov_cost = sum(l['procurement_ref_ghs'] * l['qty'] for l in covered)
+    mk = P['MIN_MARKUP_ON_COST']
     flags = []
     for l in covered:
-        if l['procurement_ref_ghs'] > l['hist_unit_ref_ghs']:
-            flags.append(f'COMMERCIAL_EXCEPTION: {l["sku"]} selling ref GHS{l["hist_unit_ref_ghs"]:,.0f} < procurement ref GHS{l["procurement_ref_ghs"]:,.0f} ({l["procurement_ref_id"]}, if equivalent)')
-    skus = {l['sku'] for l in lines}
-    if 'HC-BAT-1500-48' in skus:
-        flags.append('PRICE_CONFLICT: 15kWh battery GHS24,000 vs GHS240,000 on historical Dashboard')
-    if skus & {'HC-INV-10K48', 'HC-INV-12K48'}:
-        flags.append('PRICE_INVERSION: 12kW inverter ref (12,000) below 10kW (15,000)')
+        if l['unit_selling_ghs'] < l['procurement_ref_ghs'] * (1 + mk):
+            flags.append(f'MARGIN_BELOW_MIN: {l["sku"]} selling GHS{l["unit_selling_ghs"]:,.0f} < cost GHS{l["procurement_ref_ghs"]:,.0f} x {1 + mk:.2f} ({l["procurement_ref_id"]}, if equivalent)')
     missing = [l['sku'] for l in lines if l['basis'] == 'MISSING_PRICE']
-    status = ('COMMERCIAL_EXCEPTION' if any(f.startswith('COMMERCIAL_EXCEPTION') for f in flags)
-              else 'PRICE_CONFLICT' if flags else 'PENDING_PROCUREMENT_DATA')
-    return dict(materials_hist_ref_ghs=round(mats), installation_hist_formula_ghs=inst,
-                total_hist_ref_ghs=round(mats) + inst, installation_basis=f'HISTORICAL_FORMULA {inst_rate:.0%} of materials (configurable)',
-                hardware_hist_ref_ghs=round(hw_sell),
+    no_cost = [l['sku'] for l in lines if l['procurement_ref_ghs'] is None and l['basis'] != 'MISSING_PRICE']
+    unconfirmed = [l['sku'] for l in hw if l['price_basis'] != 'OWNER_CONFIRMED']
+    status = ('MARGIN_BELOW_MIN' if flags else 'PENDING_PRICE_AND_COST_DATA')
+    return dict(materials_selling_ghs=round(mats), installation_selling_ghs=inst,
+                total_selling_ghs=round(mats) + inst, installation_basis=f'HISTORICAL_FORMULA {inst_rate:.0%} of materials (configurable)',
+                hardware_selling_ghs=round(hw_sell),
                 hardware_cost_coverage_pct=round(cov_sell / hw_sell * 100) if hw_sell else 0,
                 covered_hw_procurement_ref_ghs=round(cov_cost),
                 covered_hw_indicative_gm_pct=round((cov_sell - cov_cost) / cov_sell * 100, 1) if cov_sell else None,
-                unpriced_items='; '.join(missing), commercial_flags=' | '.join(flags),
+                min_markup_on_cost=mk, unpriced_items='; '.join(missing), lines_without_cost=len(no_cost),
+                hw_prices_unconfirmed='; '.join(sorted(set(unconfirmed))), commercial_flags=' | '.join(flags),
                 commercial_status=status, customer_publishable='NO')
+
+
+# ------------------------------------------------------------------------------- retail ---
+def retail_check(C, skus):
+    """R21: component retail is exempt from package minimums; flag voltage-class mixes bought together."""
+    v = {C.items[s]['equipment_class']: set() for s in skus if s in C.items}
+    for s in skus:
+        if s in C.items and C.items[s]['architecture_v'] not in ('', None):
+            v[C.items[s]['equipment_class']].add(C.items[s]['architecture_v'])
+    inv, bat = v.get('inverter', set()), v.get('battery', set())
+    warn = []
+    if inv and bat and not (inv & bat):
+        warn.append(f'Inverter ({"/".join(sorted(inv))}V) and battery ({"/".join(sorted(bat))}V) are different voltage classes and will not work together.')
+    if len(inv) > 1 or len(bat) > 1:
+        warn.append('Mixed voltage classes in one order: confirm which items go together.')
+    return dict(policy='COMPONENT_RETAIL', rule='R21_RETAIL_POLICY_EXEMPTION', exempt_from_package_minimums=True,
+                status='CONDITIONAL' if warn else 'PASS', warnings=warn)

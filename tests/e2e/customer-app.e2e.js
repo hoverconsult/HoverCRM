@@ -8,7 +8,7 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await ctx.route(/fonts\.googleapis/,r=>r.abort());
   await ctx.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:`window.HC_CONFIG={apiUrl:'${API}',whatsapp:'233244358113'}`}));
   await ctx.route(API,async r=>{const body=JSON.parse(r.request().postData());calls.push(body);assert.equal(r.request().headers()['content-type'].startsWith('text/plain'),true);
-    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.ticketPhoto':{photoId:'p1',count:1}}[body.operation];
+    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.recommend':{packageId:'HC-3500-8H-BS',customerPrice:null,status:'UNVERIFIED',inverter:{sku:'HC-INV-10K48',kw:10},battery:{sku:'HC-BAT-1500-48',qty:3,nominalKwh:45,usableKwh:36},solar:{sku:'HC-PV-720',qty:13,kwp:9.36},estBackupHours:9.3,upgrade:'Batteries and solar can be added within the equipment limits confirmed at survey.',findings:[]},'portal.ticketPhoto':{photoId:'p1',count:1}}[body.operation];
     r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({success:true,data})});});
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
   // Referral link is remembered
@@ -22,24 +22,28 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await p.click('#cart-form button[type=submit]');await p.waitForSelector('#cart-form .result.ok');
   let o=calls.find(c=>c.operation==='portal.order');assert.equal(o.channel,'customer');assert.equal(o.payload.kind,'COMPONENTS');assert.equal(o.payload.items.length,2);assert.equal(o.payload.referralCode,'HCFRIEND');
   assert.match(await p.textContent('#cart-form .result'),/HC-R-261213-ABCDE/);assert.equal(await p.isHidden('#cart-count'),true,'cart cleared');
-  // Package that passes: request package, schematic beside materials
+  // Engineered package (Route 2): materials beside customer diagram, no unapproved price, quotation request
   await p.goto(BASE+'#/packages/HC-2000-4H-BS');await p.waitForSelector('#pkg-form');
-  assert.equal(await p.locator('.schematic img').getAttribute('src'),'schematics/HC-2000-4H-BS.svg');
-  assert.equal(await p.locator('.boq tbody tr:not(.grp)').count()>5,true);assert.match(await p.textContent('#pkg .badge'),/Engineer checked/);
+  assert.equal(await p.locator('.schematic img').getAttribute('src'),'schematics/v2/HC-2000-4H-BS.svg');
+  assert.equal(await p.locator('.boq tbody tr:not(.grp)').count()>5,true);assert.match(await p.textContent('#pkg .badge'),/Datasheet check pending|Engineer designs it/);
+  assert.match(await p.textContent('.materials tfoot'),/On quotation/);assert.doesNotMatch(await p.textContent('.materials'),/GH₵|GHS\s?\d/);
+  assert.match(await p.textContent('.materials'),/Room to grow/);assert.equal(await p.locator('#live button').count(),0,'no v1 live price check');
   const mat=await p.locator('.materials').boundingBox(),fig=await p.locator('.schematic').boundingBox();assert(fig.x>mat.x+mat.width-1,'diagram sits beside materials on desktop');
-  await p.click('#live button');await p.waitForSelector('#live .ok');
   await p.fill('#pkg-form [name=name]','Kofi');await p.fill('#pkg-form [name=phone]','0201234567');await p.fill('#pkg-form [name=location]','Tema');await p.check('#pkg-form [name=consent]');
   await p.click('#pkg-form button[type=submit]');await p.waitForSelector('#pkg-form .result.ok');
-  o=calls.filter(c=>c.operation==='portal.order').at(-1);assert.equal(o.payload.kind,'PACKAGE');assert.equal(o.payload.packageId,'HC-2000-4H-BS');assert.equal(o.payload.feasibility,'PASS');
-  // Failing package: only a redesign request is offered
-  await p.goto(BASE+'#/packages/HC-3000-12H-BS');await p.waitForSelector('text=Needs redesign');
-  assert.match(await p.textContent('#pkg .badge'),/Needs redesign/);assert.match(await p.textContent('#pkg-form button[type=submit]'),/corrected design/);
-  await p.fill('#pkg-form [name=name]','Kofi');await p.fill('#pkg-form [name=phone]','0201234567');await p.fill('#pkg-form [name=location]','Tema');await p.check('#pkg-form [name=consent]');
-  await p.click('#pkg-form button[type=submit]');await p.waitForSelector('#pkg-form .result.ok');
-  assert.equal(calls.filter(c=>c.operation==='portal.order').at(-1).payload.kind,'REDESIGN');
-  // Finder updates result
+  o=calls.filter(c=>c.operation==='portal.order').at(-1);assert.equal(o.payload.kind,'ENGINEERED');assert.equal(o.payload.packageId,'HC-2000-4H-BS');assert.match(o.payload.feasibility,/UNVERIFIED|ENGINEERING_REVIEW_REQUIRED/);
+  // Above-band load: engineer designs it
+  await p.goto(BASE+'#/packages/HC-10000-24H-BS');await p.waitForSelector('text=Engineer designs it');
+  assert.match(await p.textContent('#pkg-form button[type=submit]'),/engineered design/);
+  // Finder updates result, price on quotation
   await p.goto(BASE+'#/packages');await p.selectOption('#f-load','5000');await p.check('[name=f-type][value=BS]');await p.waitForTimeout(100);
-  assert.match(await p.textContent('#finder-result h2'),/5,000 W/);
+  assert.match(await p.textContent('#finder-result h2'),/5,000 W/);assert.match(await p.textContent('#finder-result'),/Price on quotation/);
+  // Route 3: help me choose
+  await p.goto(BASE+'#/recommend');await p.fill('#rec-form [name=loadW]','3200');await p.fill('#rec-form [name=hours]','7');await p.check('#rec-form [name=type][value=BS]');
+  await p.click('#rec-form button[type=submit]');await p.waitForSelector('#rec-result h2');
+  assert.match(await p.textContent('#rec-result h2'),/10 kW inverter, 45 kWh battery, 9\.36 kWp solar/);
+  assert.equal(await p.locator('#rec-result a.btn').getAttribute('href'),'#/packages/HC-3500-8H-BS');
+  assert.deepEqual(calls.filter(c=>c.operation==='portal.recommend').at(-1).payload,{loadW:3200,hours:7,type:'BS'});
   // Report a problem and register a system
   await p.goto(BASE+'#/report');await p.fill('#ticket-form [name=description]','Battery drains in one hour');await p.fill('#ticket-form [name=name]','Esi');await p.fill('#ticket-form [name=phone]','0551112222');await p.fill('#ticket-form [name=location]','Kasoa');
   await p.setInputFiles('#ticket-form [name=photos]',[{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==','base64')}]);await p.waitForSelector('#ticket-thumbs img');
@@ -58,5 +62,5 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await p2.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:"window.HC_CONFIG={apiUrl:'',whatsapp:'233244358113'}"}));await p2.route(/script\.google\.com/,r=>r.abort());await p2.goto(BASE+'#/report');
   await p2.fill('#ticket-form [name=description]','No power');await p2.fill('#ticket-form [name=name]','Esi');await p2.fill('#ticket-form [name=phone]','0551112222');await p2.fill('#ticket-form [name=location]','Kasoa');
   await p2.click('#ticket-form button[type=submit]');await p2.waitForSelector('#ticket-form .result.err a[href^="https://wa.me/233244358113"]');
-  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, ticket photos, WhatsApp fallback)');await b.close();
+  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, engineered package+schematic, no unapproved price, help me choose, report, register, referral, ticket photos, WhatsApp fallback)');await b.close();
 })().catch(e=>{console.error(e);process.exit(1);});

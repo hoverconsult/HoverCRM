@@ -78,9 +78,9 @@ for p in pk:
         orig_materials_ghs=p['Materials GHS'], orig_installation_ghs=p['Installation GHS'], orig_total_ghs=p['Total GHS'],
         orig_covered_hw_indicative_gm_pct=o['gm'],
         equipment_changed=','.join(changed) or 'none',
-        delta_materials_ghs=cm['materials_hist_ref_ghs'] - p['Materials GHS'],
-        delta_total_ghs=cm['total_hist_ref_ghs'] - p['Total GHS'],
-        delta_total_pct=round((cm['total_hist_ref_ghs'] - p['Total GHS']) / p['Total GHS'] * 100, 1),
+        delta_materials_ghs=cm['materials_selling_ghs'] - p['Materials GHS'],
+        delta_total_ghs=cm['total_selling_ghs'] - p['Total GHS'],
+        delta_total_pct=round((cm['total_selling_ghs'] - p['Total GHS']) / p['Total GHS'] * 100, 1),
         engineering_approval='NOT_APPROVED', commercial_approval='NOT_APPROVED',
     ))
     for f in d['findings']:
@@ -98,6 +98,16 @@ json.dump(dict(schema='hc.packages.v2', revision='2026-12-13', rules='hc.feasibi
                params=C.P, customer_publishable=False, packages=rows),
           open(os.path.join(OUT, 'packages_v2.json'), 'w'), indent=1, ensure_ascii=False, default=str)
 
+big = [dict(package_id=r['package_id'], type=r['type'], load_w=r['load_w'], backup_h=r['backup_h'],
+            band_inverter=r['inverter_band'], selected_inverter=r['inverter'],
+            outcome=('ENGINEERING_REVIEW_REQUIRED: no single catalogue inverter suffices; needs split/parallel design or supplementary charging (e.g. MPPT controller, specs MISSING)'
+                     if 'R22_CHARGER_DRIVEN_INVERTER_SELECTION' in r['review_rules'] or r['inverter_band'] == 'ABOVE_BANDS'
+                     else 'UPSIZED to next inverter class'),
+            reason=r['inverter_selection_reason'], req_grid_charge_kw=r['req_grid_charge_kw'], req_solar_charge_kw=r['req_solar_charge_kw'],
+            pv_required_kwp=r['pv_required_kwp'])
+       for r in rows if r['inverter_band'] != r['inverter'].split('× ')[1]]
+write('packages_requiring_larger_inverter.csv', big)
+print('larger inverter / supplementary charging:', len(big))
 from collections import Counter
 print('engineering', dict(Counter(r['engineering_status'] for r in rows)))
 print('commercial', dict(Counter(r['commercial_status'] for r in rows)))

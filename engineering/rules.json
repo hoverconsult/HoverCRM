@@ -1,8 +1,14 @@
 {
   "schema": "hc.feasibility.rules.v2",
-  "revision": "2026-12-13",
-  "source": "Master Development Instruction 13 Dec 2026 §5, §7, §8, §10, §11, §12, §13; historical workbook Settings sheet",
-  "status_order": ["PASS", "CONDITIONAL", "UNVERIFIED", "ENGINEERING_REVIEW_REQUIRED", "FAIL"],
+  "revision": "2026-12-14",
+  "source": "Master instruction 13 Dec 2026 + Mandatory Package Architecture Revision 14 Dec 2026 (R18-R24) + owner answers 14 Dec (prices, 15% minimum markup on cost)",
+  "status_order": [
+    "PASS",
+    "CONDITIONAL",
+    "UNVERIFIED",
+    "ENGINEERING_REVIEW_REQUIRED",
+    "FAIL"
+  ],
   "status_meaning": {
     "PASS": "Rule met on owner-confirmed or catalogue data",
     "CONDITIONAL": "Met, but with a warning that needs site or design attention",
@@ -11,41 +17,202 @@
     "FAIL": "Violates an owner-confirmed limit, package policy or energy balance"
   },
   "params": {
-    "DOD": {"value": 0.8, "basis": "Configurable planning assumption (§10)"},
-    "INV_EFF": {"value": 0.9, "basis": "Configurable planning assumption (§10)"},
-    "PSH": {"value": 4.5, "basis": "Configurable planning assumption (§11)"},
-    "PV_YIELD": {"value": 0.75, "basis": "Net PV yield factor (§11); treated as net of DC charging losses so losses are not double-counted"},
-    "INV_LOAD_TARGET": {"value": 0.8, "basis": "Preferred continuous loading (§8)"},
-    "MIN_PACKAGE_INVERTER_W": {"value": 5000, "basis": "Package policy (§5)"},
-    "MIN_PACKAGE_BATTERY_KWH": {"value": 5.12, "basis": "Package policy (§5)"},
-    "PACKAGE_BATTERY_V": {"value": 48, "basis": "Package policy (§5)"},
-    "INVERTER_BANDS_W": {"value": [[4000, "HC-INV-5K48"], [8000, "HC-INV-10K48"], [9600, "HC-INV-12K48"]], "basis": "Preliminary selection bands (§8); above 9,600W = engineering review"},
-    "DC_CALC_V": {"value": 48, "basis": "DC currents computed at 48V class nominal (conservative; exact battery voltage MISSING)"},
-    "GRID_WINDOW_AFTER_24H_H": {"value": 12, "basis": "PLANNING SCREEN: hours of grid/generator assumed available to recharge after a 24h outage. Owner to confirm"},
-    "CHARGE_SCREEN_FRACTION_OF_RATED": {"value": 1.0, "basis": "PLANNING SCREEN, not a spec: required charge power above inverter AC rating triggers inverter upsizing. Replace with datasheet charge current when known"},
-    "PV_DCAC_REVIEW_RATIO": {"value": 1.3, "basis": "PLANNING SCREEN: PV kWp above 1.3x inverter AC rating on an inverter without confirmed PV limit triggers engineering review"},
-    "BATTERY_MODULES_REVIEW": {"value": 4, "basis": "PLANNING SCREEN: more than 4 parallel modules needs busbar/per-module protection design review until BMS parallel limit is known"},
-    "STD_DAYTIME_LOAD_ON_SOLAR_H": {"value": 0, "basis": "Standard backup packages (<24h) assume grid carries daytime load; site assessment supplies real daytime demand (§11). 24h packages simulate the load running all day"},
-    "VOC_COLD_FACTOR": {"value": null, "basis": "Not set: requires panel temperature coefficient (MISSING)"}
+    "DOD": {
+      "value": 0.8,
+      "basis": "Configurable planning assumption (§10)"
+    },
+    "INV_EFF": {
+      "value": 0.9,
+      "basis": "Configurable planning assumption (§10)"
+    },
+    "PSH": {
+      "value": 4.5,
+      "basis": "Configurable planning assumption (§11)"
+    },
+    "PV_YIELD": {
+      "value": 0.75,
+      "basis": "Net PV yield factor (§11); treated as net of DC charging losses so losses are not double-counted"
+    },
+    "INV_LOAD_TARGET": {
+      "value": 0.8,
+      "basis": "Preferred continuous loading (§8)"
+    },
+    "MIN_PACKAGE_INVERTER_W": {
+      "value": 5000,
+      "basis": "Package policy (§5)"
+    },
+    "MIN_PACKAGE_BATTERY_KWH": {
+      "value": 5.12,
+      "basis": "Package policy (§5)"
+    },
+    "PACKAGE_BATTERY_V": {
+      "value": 48,
+      "basis": "Package policy (§5)"
+    },
+    "INVERTER_BANDS_W": {
+      "value": [
+        [
+          4000,
+          "HC-INV-5K48"
+        ],
+        [
+          8000,
+          "HC-INV-10K48"
+        ],
+        [
+          9600,
+          "HC-INV-12K48"
+        ]
+      ],
+      "basis": "Preliminary selection bands (§8); above 9,600W = engineering review"
+    },
+    "DC_CALC_V": {
+      "value": 48,
+      "basis": "DC currents computed at 48V class nominal (conservative; exact battery voltage MISSING)"
+    },
+    "GRID_WINDOW_AFTER_24H_H": {
+      "value": 12,
+      "basis": "PLANNING SCREEN: hours of grid/generator assumed available to recharge after a 24h outage. Owner to confirm"
+    },
+    "CHARGE_SCREEN_FRACTION_OF_RATED": {
+      "value": 1.0,
+      "basis": "PLANNING SCREEN, not a spec: required charge power above inverter AC rating triggers inverter upsizing. Replace with datasheet charge current when known"
+    },
+    "PV_DCAC_REVIEW_RATIO": {
+      "value": 1.3,
+      "basis": "PLANNING SCREEN: PV kWp above 1.3x inverter AC rating on an inverter without confirmed PV limit triggers engineering review"
+    },
+    "BATTERY_MODULES_REVIEW": {
+      "value": 4,
+      "basis": "PLANNING SCREEN: more than 4 parallel modules needs busbar/per-module protection design review until BMS parallel limit is known"
+    },
+    "STD_DAYTIME_LOAD_ON_SOLAR_H": {
+      "value": 0,
+      "basis": "Standard backup packages (<24h) assume grid carries daytime load; site assessment supplies real daytime demand (§11). 24h packages simulate the load running all day"
+    },
+    "VOC_COLD_FACTOR": {
+      "value": null,
+      "basis": "Not set: requires panel temperature coefficient (MISSING)"
+    },
+    "MIN_MARKUP_ON_COST": {
+      "value": 0.15,
+      "basis": "OWNER_CONFIRMED 14 Dec 2026: selling price must be at least cost x 1.15 on every line and package"
+    }
   },
   "rules": [
-    {"id": "P01_MIN_INVERTER", "check": "Engineered package inverter ≥ 5kW", "fail": "FAIL"},
-    {"id": "P02_48V_ARCHITECTURE", "check": "Inverter and battery 48V class", "fail": "FAIL"},
-    {"id": "P03_MIN_BATTERY", "check": "Nominal battery ≥ 5.12kWh", "fail": "FAIL"},
-    {"id": "P04_EXPANSION_READINESS", "check": "Remaining PV headroom (confirmed limit) and battery parallel headroom (BMS limit)", "unknown": "UNVERIFIED"},
-    {"id": "R01_VOLTAGE_MATCH", "check": "Battery voltage class equals inverter battery class", "fail": "FAIL"},
-    {"id": "R02_INVERTER_LOADING", "check": "Load ≤ 80% of rated (CONDITIONAL to 100%; FAIL above)"},
-    {"id": "R03_SURGE", "check": "Appliance starting surge vs inverter surge rating", "unknown": "UNVERIFIED (surge rating MISSING; appliance mix from site assessment)"},
-    {"id": "R04_AUTONOMY", "check": "Nominal kWh × DoD × efficiency ≥ load × hours; CLASS_ONLY capacity → UNVERIFIED unless it fails", "fail": "FAIL"},
-    {"id": "R05_BATTERY_DISCHARGE", "check": "Bank continuous discharge ≥ DC current at load", "unknown": "UNVERIFIED (reports required A)"},
-    {"id": "R06_GRID_RECHARGE", "check": "Energy drawn restorable within grid window; required charge power vs inverter (screen) and charger spec", "unknown": "UNVERIFIED (reports required A)"},
-    {"id": "R07_BANK_VS_CHARGER", "check": "Full-bank refill time at max charge current", "unknown": "UNVERIFIED (reports required A)"},
-    {"id": "R08_SOLAR_REPLENISH", "check": "Daily PV after daytime load ≥ energy to restore; 24h packages use an hourly simulation", "fail": "FAIL"},
-    {"id": "R09_PV_INPUT_LIMIT", "check": "Array kWp ≤ confirmed inverter max PV input", "fail": "FAIL", "unknown": "UNVERIFIED"},
-    {"id": "R10_STRING_DESIGN", "check": "Cold Voc, MPPT window, MPPT current, tracker count", "unknown": "UNVERIFIED"},
-    {"id": "R11_BATTERY_PARALLEL", "check": "Module count within BMS parallel limit", "unknown": "UNVERIFIED; > BATTERY_MODULES_REVIEW → ENGINEERING_REVIEW_REQUIRED"},
-    {"id": "R12_BMS_COMMS", "check": "Battery BMS protocol supported by inverter", "unknown": "UNVERIFIED"},
-    {"id": "R13_LOAD_ENVELOPE", "check": "Load ≤ 9,600W and charge/PV needs within one catalogue inverter", "fail": "ENGINEERING_REVIEW_REQUIRED"},
-    {"id": "R14_PROTECTION_BOQ", "check": "Battery DC breaker, SPD, ATS, PV isolator priced in BoQ", "fail": "CONDITIONAL (no approved SKU/price yet)"}
-  ]
+    {
+      "id": "R01_VOLTAGE_MATCH",
+      "check": "Battery voltage class equals inverter battery class",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R02_INVERTER_LOADING",
+      "check": "Load ≤ 80% of rated (CONDITIONAL to 100%; FAIL above)"
+    },
+    {
+      "id": "R03_SURGE",
+      "check": "Appliance starting surge vs inverter surge rating",
+      "unknown": "UNVERIFIED (surge rating MISSING; appliance mix from site assessment)"
+    },
+    {
+      "id": "R04_AUTONOMY",
+      "check": "Nominal kWh × DoD × efficiency ≥ load × hours; CLASS_ONLY capacity → UNVERIFIED unless it fails",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R05_BATTERY_DISCHARGE",
+      "check": "Bank continuous discharge ≥ DC current at load",
+      "unknown": "UNVERIFIED (reports required A)"
+    },
+    {
+      "id": "R06_GRID_RECHARGE",
+      "check": "Energy drawn restorable within grid window; required charge power vs inverter (screen) and charger spec",
+      "unknown": "UNVERIFIED (reports required A)"
+    },
+    {
+      "id": "R07_BANK_VS_CHARGER",
+      "check": "Full-bank refill time at max charge current",
+      "unknown": "UNVERIFIED (reports required A)"
+    },
+    {
+      "id": "R08_SOLAR_REPLENISH",
+      "check": "Daily PV after daytime load ≥ energy to restore; 24h packages use an hourly simulation",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R09_PV_INPUT_LIMIT",
+      "check": "Array kWp ≤ confirmed inverter max PV input",
+      "fail": "FAIL",
+      "unknown": "UNVERIFIED"
+    },
+    {
+      "id": "R10_STRING_DESIGN",
+      "check": "Cold Voc, MPPT window, MPPT current, tracker count",
+      "unknown": "UNVERIFIED"
+    },
+    {
+      "id": "R11_BATTERY_PARALLEL",
+      "check": "Module count within BMS parallel limit",
+      "unknown": "UNVERIFIED; > BATTERY_MODULES_REVIEW → ENGINEERING_REVIEW_REQUIRED"
+    },
+    {
+      "id": "R12_BMS_COMMS",
+      "check": "Battery BMS protocol supported by inverter",
+      "unknown": "UNVERIFIED"
+    },
+    {
+      "id": "R13_LOAD_ENVELOPE",
+      "check": "Load ≤ 9,600W (§8 bands); above → ENGINEERING_REVIEW_REQUIRED",
+      "fail": "ENGINEERING_REVIEW_REQUIRED"
+    },
+    {
+      "id": "R14_PROTECTION_BOQ",
+      "check": "Battery DC breaker, SPD, ATS, PV isolator priced in BoQ",
+      "fail": "CONDITIONAL (no approved SKU/price yet)"
+    },
+    {
+      "id": "R18_PACKAGE_MINIMUM_INVERTER",
+      "check": "Engineered package inverter ≥ 5kW",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R19_PACKAGE_BATTERY_ARCHITECTURE",
+      "check": "Inverter and battery 48V class",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R20_PACKAGE_MINIMUM_BATTERY",
+      "check": "Nominal battery ≥ 5.12kWh",
+      "fail": "FAIL"
+    },
+    {
+      "id": "R21_RETAIL_POLICY_EXEMPTION",
+      "check": "Component retail exempt from package minimums; voltage-class compatibility of items bought together still checked (engine.retail_check)",
+      "fail": "CONDITIONAL (warning to customer)"
+    },
+    {
+      "id": "R22_CHARGER_DRIVEN_INVERTER_SELECTION",
+      "check": "Escalate inverter class when the band inverter cannot meet charge power, PV input or recharge window",
+      "fail": "ENGINEERING_REVIEW_REQUIRED when no catalogue inverter suffices"
+    },
+    {
+      "id": "R23_EXPANSION_READINESS",
+      "check": "Remaining PV headroom (confirmed limit) and battery parallel headroom (BMS limit)",
+      "unknown": "UNVERIFIED"
+    },
+    {
+      "id": "R24_SPECIFICATION_PROVENANCE",
+      "check": "Classify each mandatory input: MANUFACTURER_VERIFIED / OWNER_CONFIRMED / OWNER_CATALOGUE / ENGINEERING_ASSUMPTION / UNKNOWN",
+      "unknown": "UNVERIFIED"
+    },
+    {
+      "id": "C01_MIN_MARKUP",
+      "check": "Selling price ≥ cost × (1 + MIN_MARKUP_ON_COST) per line and per package; no cost → price in doubt (owner input)",
+      "fail": "MARGIN_BELOW_MIN"
+    }
+  ],
+  "policies": {
+    "COMPONENT_RETAIL": "All approved hardware incl. 24V inverters/batteries; exempt from package minimums (R21); compatibility warnings still apply",
+    "ENGINEERED_PACKAGE": "No 24V inverter or battery; >=5kW, 48V class, >=5.12kWh (R18-R20)"
+  }
 }

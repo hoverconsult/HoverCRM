@@ -33,14 +33,19 @@ function portalEstimate_(p,d){
     const lines=p.items.map(i=>{const x=cat.get(i&&i.sku);if(!x||seen.has(i.sku)||['HC-LAB-RES','HC-LAB-INS','HC-TAX'].includes(i.sku)||!Number.isInteger(i.qty)||i.qty<1||i.qty>500)fail_('INVALID_INPUT');seen.add(i.sku);const unit=cents_(x[7]);return {sku:i.sku,item:x[1],qty:i.qty,unitPesewas:unit,amountPesewas:unit*i.qty};});
     return {lines,total:lines.reduce((s,l)=>s+l.amountPesewas,0),packageId:''};
   }
+  if(p.kind==='ENGINEERED'){
+    // v2 engineered package: no approved price yet, so no estimate is recorded; staff quote after engineering review.
+    if(typeof p.packageId!=='string'||!/^HC-\d{3,5}-\d{1,2}H-(B|BS)$/.test(p.packageId))fail_('INVALID_INPUT');
+    return {lines:[],total:0,packageId:p.packageId};
+  }
   if(typeof p.packageId!=='string'||p.packageId.length>40)fail_('INVALID_INPUT');
   const q=calculate_(p.packageId,p.customerType,d);
   return {lines:q.lines.map(l=>({sku:l.sku,item:l.item,qty:l.quantity,unitPesewas:l.unitPricePesewas,amountPesewas:l.amountPesewas})),total:q.total,packageId:q.packageId};
 }
 
 function portalOrder_(p){
-  if(!['COMPONENTS','PACKAGE','REDESIGN'].includes(p.kind)||!['residential','institutional'].includes(p.customerType)||p.consent!==true)fail_('INVALID_INPUT');
-  if(p.website)fail_('INVALID_INPUT');const c=portalContact_(p),feas=['PASS','WARN','FAIL','UNREVIEWED',''].includes(p.feasibility||'')?(p.feasibility||''):'';
+  if(!['COMPONENTS','PACKAGE','REDESIGN','ENGINEERED'].includes(p.kind)||!['residential','institutional'].includes(p.customerType)||p.consent!==true)fail_('INVALID_INPUT');
+  if(p.website)fail_('INVALID_INPUT');const c=portalContact_(p),feas=['PASS','WARN','FAIL','UNREVIEWED','CONDITIONAL','UNVERIFIED','ENGINEERING_REVIEW_REQUIRED',''].includes(p.feasibility||'')?(p.feasibility||''):'';
   if(p.kind==='PACKAGE'&&feas==='FAIL')fail_('CONFLICT');
   const est=portalEstimate_(p,pricingData_());portalWrite_(p);
   return lock_(()=>{
@@ -99,6 +104,7 @@ function portalTicketPhoto_(p){
 function portalRoute_(op,p){
   switch(op){
     case 'portal.config':return {version:PORTAL_VERSION,whatsapp:config_().phone,commissionPct:portalCommissionPct_(),currency:'GHS'};
+    case 'portal.recommend':portalLimit_('r:'+Math.floor(Date.now()/60000),300,120);return portalRecommend_(p);
     case 'portal.quote':portalLimit_('q:'+Math.floor(Date.now()/60000),300,120);return previewPricing_(p.packageId,p.customerType);
     case 'portal.order':return portalOrder_(p);
     case 'portal.ticket':return portalTicket_(p);

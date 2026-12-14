@@ -1,4 +1,15 @@
-# 168-package regeneration on the 5kW/48V platform — v2 DRAFT (13 Dec 2026)
+# 168-package regeneration on the 5kW/48V platform — v2.1 DRAFT (14 Dec 2026)
+
+## v2.1 changes (14 Dec 2026)
+
+- **Owner prices** (`catalogue/owner_prices.csv`, OWNER_CONFIRMED): 15kWh battery GHS24,000; 12kW inverter selling GHS15,000 (read as the selling price; Menshark 12kW procurement ref stays GHS12,500 → 20.0% markup). CX-01, CX-02, CX-03 resolved.
+- **15% rule** (C01_MIN_MARKUP, `rules.json` MIN_MARKUP_ON_COST 0.15): selling ≥ cost × 1.15 on every line and every package. Engine flags MARGIN_BELOW_MIN; workbook checks each line and package with formulas.
+- **Pricing workbook** `out/Hover_Consult_168_Package_BoQ_v2.1_2026-12-14_DRAFT.xlsx`: Price_Inputs (one row per SKU; yellow = type your selling price or unit cost), BoQ (all 2,548 lines; pale-yellow line override where the price is doubtful), Packages (formula totals, lines below 15%, margin check PASS/FAIL/INCOMPLETE). 17,112 formulas, 0 errors. All 168 packages are INCOMPLETE until unit costs are entered: only 4 SKUs have a supplier cost reference.
+- **Rules R18–R24** (14 Dec architecture revision): package minimum inverter/battery/48V architecture, retail exemption (R21, warning only), charger-driven inverter selection (R22), expansion readiness (R23, bounded, never "unlimited"), specification provenance (R24: MANUFACTURER_VERIFIED / OWNER_CONFIRMED / OWNER_CATALOGUE / ENGINEERING_ASSUMPTION / UNKNOWN).
+- **Larger inverter list** `out/packages_requiring_larger_inverter.csv`: 62 packages (25 upsized above their band for charging or PV, 25 where even 12kW cannot cover charging/PV, 12 loads above the 9.6kW band).
+- **Apps Script** `Recommendation.gs` + generated `RecommendationConfig.gs`: port of the engine for Solar Mall Route 3 (`portal.recommend`); matches the Python engine on all 168 configs (`tests/recommendation.test.js`). Contains ratings and selling-price ranks only; no costs or margins.
+- **Solar Mall routing**: Route 1 components (full catalogue incl. 24V, warning when a list mixes 24V and 48V); Route 2 engineered 5kW/48V packages only, no price until approved (`catalogue/approved_package_prices.csv`, none yet), customer diagrams without internal status; Route 3 Help me choose. Package requests go in as kind ENGINEERED with no estimate.
+
 
 Scope: Master Development Instruction 13 Dec 2026, §5–§19, §28 (product/engineering entities), §31 (schematics), §34 Phases 1–3 and the data part of Phase 4. Nothing here is published to customers.
 
@@ -10,8 +21,8 @@ Scope: Master Development Instruction 13 Dec 2026, §5–§19, §28 (product/eng
 | Inverters used | 1.5kW 24V, 3kW 24V, 5kW, 10kW, 12kW | 5kW ×80, 10kW ×46, 12kW ×42 (all 48V) |
 | 24V equipment in packages | 48 packages | 0 (retail/legacy only) |
 | Engineering status | "REVIEW" text on all | 112 UNVERIFIED, 56 ENGINEERING_REVIEW_REQUIRED, 0 PASS, 0 FAIL |
-| Commercial status | none | 42 COMMERCIAL_EXCEPTION, 92 PRICE_CONFLICT, 34 PENDING_PROCUREMENT_DATA |
-| Sum of 168 totals (historical refs) | GHS 27.62m | GHS 28.12m (+1.8%) |
+| Commercial status | none | 168 PENDING_PRICE_AND_COST_DATA (v2.1; no line below 15% where cost is known) |
+| Sum of 168 totals (historical refs + owner prices) | GHS 27.62m | GHS 28.27m (+2.3%) |
 
 No package can PASS: only three equipment facts are owner-confirmed (5kW AC, 48V class, 6.2kW max PV). Every package lists the datasheet thresholds it must meet (discharge A, grid-charge A, solar-charge A).
 
@@ -43,20 +54,21 @@ Equipment changed in 115/168 packages. Small loads carry the cost of the platfor
 
 ## 4. Commercial exceptions (detail in workbook)
 
-CX-01 12kW selling ref GHS12,000 < Menshark 12kW procurement GHS12,500 (42 packages). CX-02 12kW priced below 10kW. CX-03 15kWh battery 24,000 vs 240,000 (selected in most packages because it is the cheapest kWh at 24,000). CX-04–06 indicative hardware GM 13.3% (630W panel), 18.8% (15kWh vs 300Ah), 21.4% (10.24kWh vs 200Ah), all subject to equivalence. CX-07/08 historical Quote Builder prices disagree with the Catalog (AC board 1,200 vs 120 and others). CX-09 installation 20% vs flat 2,500. CX-10 tax rate not verified.
+Resolved 14 Dec: CX-01 (12kW now GHS15,000 vs 12,500 cost), CX-02 (12kW no longer below 10kW), CX-03 (15kWh = 24,000; selected in 134 packages). Open: CX-04–06 markups 15.4% (630W panel), 23.1% (15kWh vs 300Ah), 27.3% (10.24kWh vs 200Ah), all pass 15% but equivalence is unproven; CX-07/08 historical Quote Builder prices disagree with the Catalog (AC board 1,200 vs 120 and others); CX-09 installation 20% vs flat 2,500; CX-10 tax rate not verified.
 
 ## 5. Missing data (not invented)
 
 - **Supplier Price Book (8 Dec 2026)**: not in project files. Only the 12 references quoted in §16 are loaded.
 - **13 package families**: not in project files. No family mapping produced.
-- Datasheets for every inverter, battery and panel; prices for protection items; margin policy.
+- Datasheets for every inverter, battery and panel; prices for protection items; unit costs for all but 4 SKUs (margin rule itself is now set: cost × 1.15).
 
 ## 6. Tests
 
-`python3 tests/engineering_test.py`: 18/18 pass (§35 items 1–8 and 10, plus regeneration invariants: same IDs, no 24V, nothing auto-approved, 6.2kW ceiling, autonomy, v1 file unchanged by SHA-256).
+`python3 tests/engineering_test.py`: 23/23 pass (§35 items 1–8 and 10, 12kW margin pass/fail, R21 retail, R18–R24 present, regeneration invariants incl. no line below 15% markup and v1 file unchanged by SHA-256). `node tests/recommendation.test.js`: Apps Script engine = Python engine on 168/168.
 
 ## 7. Known limits
 
 - Low-load BS packages get 1–2 panels; the MPPT start voltage (MISSING) may force a longer string.
 - DC currents computed at 48V (conservative) until exact battery voltage is known.
-- Battery choice follows the 15kWh price; if CX-03 resolves to 240,000, re-run `bash engineering/run_all.sh`.
+- Battery choice follows selling price per kWh; change a price in `catalogue/owner_prices.csv` and re-run `bash engineering/run_all.sh`.
+- Live Apps Script still prices from v1 (Pricing.gs, 33 SKUs). Route 2 therefore shows no package price; approved package prices need a pricing migration first.

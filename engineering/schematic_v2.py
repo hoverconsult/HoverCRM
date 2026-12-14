@@ -1,11 +1,12 @@
 """Parametric single-line schematic per regenerated v2 package (hc.schematic.v2).
 Drawn only from engineering/out/packages_v2.csv; ratings shown are engine values, unknown datasheet
 values are labelled as pending. Not a construction drawing.
-usage: python3 engineering/schematic_v2.py <out_dir>"""
+usage: python3 engineering/schematic_v2.py <out_dir> [--customer <dir>]
+--customer also writes customer copies (no engineering status, no internal footer) for the Solar Mall."""
 import sys, json, math, csv, os
 import pandas as pd
 
-OUT = sys.argv[1]; SD = f'{OUT}/schematics'; os.makedirs(SD, exist_ok=True)
+OUT = sys.argv[1]; CUST = sys.argv[sys.argv.index('--customer') + 1] if '--customer' in sys.argv else None; SD = f'{OUT}/schematics'; os.makedirs(SD, exist_ok=True)
 d = pd.read_csv(f'{OUT}/packages_v2.csv')
 CAT = {r['sku']: r for r in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'catalogue', 'equipment_catalogue.csv')))}
 rate = lambda sku: float(CAT[sku]['nominal_rating'])
@@ -49,7 +50,7 @@ def earth(x, y):
     return (f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y+14}" stroke="#2E7D32" stroke-width="3"/>'
             + ''.join(f'<line x1="{x-w}" y1="{y+14+i*5}" x2="{x+w}" y2="{y+14+i*5}" stroke="#2E7D32" stroke-width="3"/>' for i, w in enumerate([12, 8, 4])))
 
-def svg_for(r):
+def svg_for(r, customer=False):
     pid, typ = r.package_id, r.type
     inv_q, inv_sku = r.inverter.split('× '); inv_q = int(inv_q)
     bat_q, bat_sku = r.battery.split('× '); bat_q = int(bat_q)
@@ -72,9 +73,10 @@ def svg_for(r):
     sub = f'{kw:g}kW hybrid inverter · {r.battery_nominal_kwh:g}kWh LiFePO4' + (f' · {r.pv_kwp:g}kWp solar' if has_pv else ' · Backup only (no solar)')
     s.append(f'<text x="{W-34}" y="64" text-anchor="end" font-size="14" fill="#FFFFFF">{esc(sub)}</text>')
     s.append(f'<text x="{W-34}" y="83" text-anchor="end" font-size="12" fill="#AAB9C8">Designed for {r.load_w:g}W load · {r.backup_h:g}h backup</text>')
-    sc = STCOL.get(r.engineering_status, GREY)
-    s.append(f'<rect x="{W-330}" y="108" width="296" height="28" rx="14" fill="{sc}"/>')
-    s.append(f'<text x="{W-182}" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">{esc(r.engineering_status.replace("_", " "))}</text>')
+    if not customer:
+        sc = STCOL.get(r.engineering_status, GREY)
+        s.append(f'<rect x="{W-330}" y="108" width="296" height="28" rx="14" fill="{sc}"/>')
+        s.append(f'<text x="{W-182}" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">{esc(r.engineering_status.replace("_", " "))}</text>')
     s.append(f'<text x="34" y="128" font-size="17" font-weight="700" fill="{NAVY}">System connection diagram (single-line)</text>')
 
     INV = (490, 300, 240, 150)  # x,y,w,h
@@ -167,7 +169,10 @@ def svg_for(r):
     s.append(f'<text x="{lx+170}" y="{ly+86}" font-size="11" fill="{GREY}">MPPT = solar charger</text>')
     # footer
     s.append(f'<rect y="{Hh-44}" width="{W}" height="44" fill="{NAVY}"/>')
-    s.append(f'<text x="34" y="{Hh-17}" font-size="11" fill="#AAB9C8">INTERNAL — engineering status: {r.engineering_status}. Not for construction or customer release until engineering approval. © Hover Consult</text>')
+    if customer:
+        s.append(f'<text x="34" y="{Hh-17}" font-size="11" fill="#AAB9C8">Preliminary connection diagram. Our engineer confirms the final design after a site survey. © Hover Consult</text>')
+    else:
+        s.append(f'<text x="34" y="{Hh-17}" font-size="11" fill="#AAB9C8">INTERNAL — engineering status: {r.engineering_status}. Not for construction or customer release until engineering approval. © Hover Consult</text>')
     s.append(f'<text x="{W-34}" y="{Hh-17}" text-anchor="end" font-size="11" fill="{GOLD}">hc.schematic.v2 · design v2-2026-12-13</text>')
     s.append('</svg>')
     return '\n'.join(s)
@@ -177,5 +182,7 @@ for _, r in d.iterrows():
     fn = f'{r.package_id}.svg'
     open(f'{SD}/{fn}', 'w').write(svg_for(r))
     manifest.append({'package_id': r.package_id, 'file': f'schematics/{fn}', 'format': 'svg', 'source': 'parametric', 'version': 'hc.schematic.v2', 'engineering_status': r.engineering_status})
+    if CUST:
+        os.makedirs(CUST, exist_ok=True); open(f'{CUST}/{fn}', 'w').write(svg_for(r, customer=True))
 json.dump(manifest, open(f'{SD}/manifest.json', 'w'), indent=1)
 print(len(manifest))

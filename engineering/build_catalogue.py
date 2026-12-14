@@ -94,7 +94,9 @@ def put(sku, cls, fields, known):
             v, st, src = known[f]
         else:
             v, st, src = '', 'MISSING', 'Requires exact model datasheet'
-        specs.append(dict(sku=sku, equipment_class=cls, field=f, value=v, unit=unit, status=st, source=src,
+        prov = {'DATASHEET': 'MANUFACTURER_VERIFIED', 'OWNER_CONFIRMED': 'OWNER_CONFIRMED', 'CATALOGUE_NAME': 'OWNER_CATALOGUE',
+                'CATALOGUE_NOTE': 'OWNER_CATALOGUE', 'CLASS_ONLY': 'ENGINEERING_ASSUMPTION'}.get(st, 'UNKNOWN')
+        specs.append(dict(sku=sku, equipment_class=cls, field=f, value=v, unit=unit, status=st, provenance_r24=prov, source=src,
                           mandatory='Y' if f in MANDATORY[cls] else 'N'))
 
 for sku, (w, v, elig, note) in INVERTERS.items():

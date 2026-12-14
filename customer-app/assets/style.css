@@ -258,3 +258,9 @@ dialog.zoom img { width: min(1400px, 92vw); }
 .pay-history .ask { color: var(--warn); font-weight: 650; }
 .pay-evidence h3 { margin-top: 0; }
 #pay-body .tabs { flex-wrap: wrap; } #pay-body h2 { margin-top: 26px; }
+
+/* Engineered packages (v2) */
+.warnbox { background: var(--warn-bg, #FFF6DD); border: 1.5px solid #F5B91B; border-radius: var(--r); padding: 10px 14px; }
+ul.plain { padding-left: 1.1rem; margin: .4rem 0 1rem; }
+ul.plain li { margin: .25rem 0; }
+.pick-total.quote { font-size: 1.3rem; }

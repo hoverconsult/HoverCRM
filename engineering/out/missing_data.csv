@@ -4,4 +4,4 @@ MD-02,Approved 13-family customer-facing package catalogue,"Not in project files
 MD-03,"Equipment datasheets (all inverters, batteries, panels)",124 mandatory spec fields MISSING (see Missing_Specs). Every package is at best UNVERIFIED.,Manufacturer + model + datasheet PDF for each SKU actually stocked.
 MD-04,"Hover_Consult_Solar_Price_Guide.xlsx (non-""Approved"" version named in §3)","Only the ""_Approved"" guide exists in project files; used as historical reference.","Confirm the Approved guide is the one meant, or upload the other."
 MD-05,Prices for protection items,"Battery DC breaker, AC/DC SPD, ATS, PV isolator, busbar listed in every BoQ at no price.",Approved SKUs and prices.
-MD-06,Margin policy,"No minimum gross margin defined, so LOW_MARGIN items cannot be judged.",Minimum and target gross margin by category / package.
+MD-06,Margin policy,"RESOLVED 14 Dec: selling price must be at least cost x 1.15 on every line and package (rule C01, Settings!B3). Still missing: the unit cost of most SKUs, so 168 packages show INCOMPLETE in the workbook.",Unit costs in Price_Inputs column J (yellow cells).
