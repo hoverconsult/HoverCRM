@@ -79,7 +79,7 @@ qs = [
     ('Q01', 'Exact make and model of the 5kW, 10kW and 12kW hybrid inverters you install (datasheets: PV Voc max, MPPT range/current/count, solar/grid/total charge current, surge, parallel units, BMS protocols).', 'Clears R03, R05–R07, R09, R10, R12 for all 168 packages.'),
     ('Q02', 'Exact battery models (5.12, 10.24, 15kWh class): nameplate kWh, BMS continuous discharge/charge A, parallel limit, protocol.', 'Clears R04 (15kWh class), R05, R07, R11, R12.'),
     ('Q03', 'ANSWERED 14 Dec: 15kWh battery = GHS24,000.', 'CX-03 resolved.'),
-    ('Q04', 'Read as: 12kW SELLING price GHS15,000, cost stays GHS12,500 (Menshark ref). Correct? And is the Menshark 12kW the same unit as HC-INV-12K48?', 'CX-01: 42 packages use the 12kW unit.'),
+    ('Q04', 'ANSWERED 15 Dec: 12kW selling price = GHS15,000. Still open: is the Menshark 12kW (cost GHS12,500) the same unit as HC-INV-12K48?', 'CX-01: 42 packages use the 12kW unit.'),
     ('Q05', 'May 550W panels be used on 5kW/48V packages? (catalogue note restricts them to 24V systems)', 'Currently excluded from packages.'),
     ('Q06', 'When required PV exceeds the 5kW unit\'s 6.2kW, do you prefer upsizing to 10kW (current engine) or 5kW + supplementary MPPT (needs MPPT datasheet)?', 'Affects inverter in the 5kW-band packages that were upsized.'),
     ('Q07', 'Hours of grid/generator available to recharge after a 24h outage (engine assumes 12h).', 'Drives R06 and inverter upsizing for 24h packages.'),
