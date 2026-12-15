@@ -15,9 +15,10 @@ const D={'sup.summary':{pending:1,suppliers:1,products:1,stockConfirmed:0,stockS
 'pay.summary':{settings:{}},'pay.sub.list':[],'portal.adminList':[],'portal.summary':{}};
 window.google={script:{run:new Proxy({},{get(t,k){if(k==='withSuccessHandler')return s=>({withFailureHandler:f=>new Proxy({},{get(_,name){return (...a)=>{if(name==='nativeCall')logCall(JSON.stringify([a[0],a[1]]));setTimeout(()=>{if(name==='nativeLogin')s({session:'x'.repeat(43),role:'${role}'});else if(name==='nativeCall')s({success:true,data:D[a[0]]===undefined?{ok:1}:D[a[0]]});else s({})},5)}}})})}})}};</script>`;
 await p.setContent(fs.readFileSync('apps-script/Index.html','utf8').replace('<head>','<head>'+mock));await p.fill('#email','s@x.com');await p.fill('#key','k');await p.click('#login');return p;}
+const nav=async(p,id)=>{await p.click('[data-nav='+id+']');};
 // Supervisor: reviews, issues links, cannot change settings or suspend
-let p=await open('SUPERVISOR');await p.waitForSelector('#suppliers:not([hidden]) #vsubs .prow');
-assert(await p.isHidden('#payments'));assert((await p.textContent('#vsum')).includes('1 supplier updates to review'));
+let p=await open('SUPERVISOR');await nav(p,'suppliers');await p.waitForSelector('#suppliers:not([hidden]) #vsubs .prow');
+assert.equal(await p.locator('[data-nav=payments]').count(),0,'supervisor has no payments entry');assert((await p.textContent('#vsum')).includes('1 supplier updates to review'));
 assert((await p.innerHTML('#vsubs')).includes('Menshark &lt;i&gt;Solar&lt;/i&gt;'),'escaped');assert((await p.textContent('#vsubs')).includes('was GH¢6,600.00, +12.1%'));
 assert.equal(await p.inputValue('#vsubs select'),'HC-INV-5K48','suggested Hover item preselected');
 await p.click('text=View quotation');await p.waitForSelector('#vview img');
@@ -32,12 +33,12 @@ await p.click('text=Issue link');await p.waitForSelector('#vsups input[readonly]
 await p.click('[data-v=avail]');await p.waitForSelector('#vavail table');assert((await p.textContent('#vavail')).includes('[STALE]'));
 await p.click('[data-v=requests]');await p.waitForSelector('#vs_enabled');assert(await p.isDisabled('#vs_enabled'));assert.equal(await p.locator('text=Save supplier settings').count(),0);
 // Owner: can switch on the schedule and run now
-p=await open('OWNER');await p.waitForSelector('#suppliers:not([hidden])');await p.click('[data-v=requests]');await p.waitForSelector('#vs_enabled:not([disabled])');
+p=await open('OWNER');await nav(p,'suppliers');await p.waitForSelector('#suppliers:not([hidden])');await p.click('[data-v=requests]');await p.waitForSelector('#vs_enabled:not([disabled])');
 await p.selectOption('#vs_enabled','true');await p.selectOption('#vs_frequency','WEEKLY');await p.fill('#vs_hour','7');await p.click('text=Save supplier settings');await p.waitForTimeout(80);
 const saved=calls.filter(c=>c[0]==='sup.settings.save').pop()[1];assert.deepEqual(saved.trigger,{enabled:true,frequency:'WEEKLY',hour:7,autoIssueLinks:true});assert.equal(saved.staleDays,7);
 await p.click('text=Send requests now');await p.waitForSelector('#vview a');assert((await p.textContent('#vview')).includes('Emailed 2'));
 if(SHOTS){await p.click('[data-v=review]');await p.waitForSelector('#vsubs .prow');await p.locator('#suppliers').screenshot({path:path.join(SHOTS,'console-suppliers.png')});}
 // Finance and technicians do not see the panel
-p=await open('FINANCE');await p.waitForSelector('#payments:not([hidden])');assert(await p.isHidden('#suppliers'));
+p=await open('FINANCE');await nav(p,'payments');await p.waitForSelector('#payments:not([hidden])');assert.equal(await p.locator('[data-nav=suppliers]').count(),0,'finance has no suppliers entry');
 assert.deepEqual(errs,[]);await b.close();console.log('PASS: staff console suppliers panel (review, quotation, links, roles, schedule)');
 })().catch(e=>{console.error(e);process.exit(1)});
