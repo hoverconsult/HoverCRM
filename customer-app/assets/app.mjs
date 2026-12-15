@@ -37,7 +37,7 @@ function route() {
   }
   if (view === 'package') renderPackage(decodeURIComponent(parts[1]), params.get('c'));
   if (view === 'cart') renderCart();
-  if (view === 'report') selectTab(params.get('tab') === 'register' ? 'register' : 'problem');
+  if (view === 'report') selectTab(['register', 'track'].includes(params.get('tab')) ? params.get('tab') : 'problem');
   if (view === 'refer') renderReferMine();
   if (view === 'pay') renderPay($('#pay-body'), decodeURIComponent(parts[1] || ''));
   document.title = (view === 'home' ? '' : $(`[data-view="${view}"] h1`)?.textContent + ' | ') + 'Solar Mall by Hover Consult';
@@ -273,6 +273,30 @@ async function simpleSubmit(e, op, describe) {
     showResult(form, `<p>${esc(errorText(err))}</p><a class="btn" href="${wa(describe(d))}" target="_blank" rel="noopener">Send on WhatsApp</a>`, false);
   } finally { btn.disabled = false; }
 }
+/* Track a problem report: reference + the same phone. Shows stage, planned date and the work summary. */
+const TRACK_STEPS = [['RECEIVED', 'Report received'], ['APPROVED', 'Approved for a technician visit'], ['ASSIGNED', 'Technician assigned'], ['IN_PROGRESS', 'Work in progress'], ['DONE', 'Work completed']];
+const longDate = v => { const d = new Date(String(v).slice(0, 10) + 'T12:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString('en-GH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
+$('#track-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, d = readForm(form), btn = $('button[type="submit"]', form);
+  d.reference = String(d.reference || '').trim().toUpperCase();
+  if (!/^HC-T-\d{6}-[A-Z2-9]{5}$/.test(d.reference)) return showResult(form, 'Enter the reference exactly as you received it, for example HC-T-261215-ABCDE.', false);
+  if (!normalisePhone(d.phone)) return showResult(form, 'Enter a Ghana phone number, for example 024 123 4567.', false);
+  btn.disabled = true;
+  try {
+    const s = await api('portal.ticketStatus', { reference: d.reference, phone: d.phone });
+    const at = TRACK_STEPS.findIndex(x => x[0] === s.stage);
+    const steps = TRACK_STEPS.filter(x => x[0] !== (s.stage === 'APPROVED' ? 'ASSIGNED' : 'APPROVED'));
+    const list = steps.map(([k, label]) => `<li class="${TRACK_STEPS.findIndex(x => x[0] === k) <= at ? 'done' : ''}${k === s.stage ? ' now' : ''}">${esc(label)}</li>`).join('');
+    showResult(form, `<p><b>${esc(s.reference)}</b>${s.workOrderReference ? ' · work order ' + esc(s.workOrderReference) : ''}</p><ol class="track">${list}</ol>` +
+      (s.scheduledDate ? `<p>Planned visit: <b>${esc(longDate(s.scheduledDate))}</b>. The technician will call before coming.</p>` : '') +
+      (s.stage === 'DONE' && s.completionSummary ? `<p>What was done: ${esc(s.completionSummary)}</p><p>If the problem comes back, message us on WhatsApp with your reference.</p>` : '') +
+      `<a class="btn ghost small" href="${wa('Hello Hover Consult. I am asking about my problem report ' + s.reference + '.')}" target="_blank" rel="noopener">Message us on WhatsApp</a>`, true);
+  } catch (err) {
+    showResult(form, `<p>${esc(errorText(err))}</p><a class="btn" href="${wa('Hello Hover Consult. What is the status of my problem report ' + d.reference + '?')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`, false);
+  } finally { btn.disabled = false; }
+});
+
 /* Ticket photos: resized in the browser to a JPEG under about 1 MB, then sent one by one after the ticket exists. */
 let ticketPhotos = [];
 async function shrink(file) {
