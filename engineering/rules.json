@@ -97,6 +97,10 @@
     "MIN_MARKUP_ON_COST": {
       "value": 0.15,
       "basis": "OWNER_CONFIRMED 14 Dec 2026: selling price must be at least cost x 1.15 on every line and package"
+    },
+    "STANDARD_MARKUP_ON_COST": {
+      "value": 0.25,
+      "basis": "OWNER_CONFIRMED 15 Dec 2026 (decision card): standard selling price = supplier cost x 1.25 for every SKU that has a supplier cost and no owner-confirmed selling price. The 15% minimum (MIN_MARKUP_ON_COST) still applies as a floor."
     }
   },
   "rules": [

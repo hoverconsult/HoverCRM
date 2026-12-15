@@ -38,6 +38,9 @@ t('AT10a owner price 12kW GHS15,000 clears 15% markup on GHS12,500 cost', cm['co
 C.owner_prices['HC-INV-12K48'] = dict(C.owner_prices['HC-INV-12K48'], selling_price_ghs='12000')
 cm = commercial(C, d, boq_lines(C, d)); C.owner_prices['HC-INV-12K48']['selling_price_ghs'] = '15000'
 t('AT10b selling price below cost x 1.15 raises MARGIN_BELOW_MIN', cm['commercial_status'] == 'MARGIN_BELOW_MIN', cm['commercial_flags'][:90])
+t('C02 standard markup: cost x 1.25 sets price where no owner price', C.price('HC-BAT-1024-48') == 20625 and C.price_basis('HC-BAT-1024-48') == 'STANDARD_MARKUP_ON_COST' and C.price('HC-PRO-ATS') == 313)
+t('C03 owner-confirmed price wins over standard markup', C.price('HC-INV-12K48') == 15000 and C.price_basis('HC-INV-12K48') == 'OWNER_CONFIRMED')
+t('C04 no cost -> historical reference kept', C.price('HC-INV-10K48') == 15000 and C.price_basis('HC-INV-10K48') == 'HISTORICAL_REF_UNCONFIRMED')
 from engine import retail_check
 r = retail_check(C, ['HC-INV-3K24', 'HC-BAT-1024-48'])
 t('R21 retail order exempt from package minimums but warns on 24V inverter + 48V battery', r['exempt_from_package_minimums'] and r['status'] == 'CONDITIONAL', r['warnings'][0][:80])

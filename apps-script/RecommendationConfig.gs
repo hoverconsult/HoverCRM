@@ -61,7 +61,7 @@ const REC_CONFIG_ = {
    "kwh": 10.24,
    "v": 48.0,
    "capacityStatus": "CATALOGUE_NOTE",
-   "sel": 21000.0
+   "sel": 20625.0
   },
   {
    "sku": "HC-BAT-512-48",
@@ -87,7 +87,7 @@ const REC_CONFIG_ = {
   {
    "sku": "HC-PV-630",
    "w": 630.0,
-   "sel": 1500.0
+   "sel": 1625.0
   },
   {
    "sku": "HC-PV-720",
