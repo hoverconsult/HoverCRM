@@ -32,15 +32,15 @@ function reset() {
   catalog = [['HC-PV-600', '600W panel', 'Unit', 1300, 0, 0, 1300, 1300, 'Hardware'], ['HC-BAT-512-48', '5.12 Kwh 48v LiFePO4 battery', 'Unit', 12000, 0, 0, 12000, 12000, 'Hardware'],
     ['HC-LAB-RES', 'Installation', 'Job', 0.1, 0, 0, 0.1, 0.1, 'Service']];
   sup = {
-    Suppliers: [{ supplier_id: 'S1', name: 'Menshark', status: 'ACTIVE' }, { supplier_id: 'S2', name: 'RT', status: 'ACTIVE' }, { supplier_id: 'S3', name: 'Gone Ltd', status: 'SUSPENDED' }],
+    Suppliers: [{ supplier_id: 'S1', name: 'Acme Solar', status: 'ACTIVE' }, { supplier_id: 'S2', name: 'Beta Energy', status: 'ACTIVE' }, { supplier_id: 'S3', name: 'Gone Ltd', status: 'SUSPENDED' }],
     Supplier_Products: [{ product_id: 'P1', supplier_id: 'S1', hover_sku: 'HC-INV-5K48', status: 'ACTIVE' }, { product_id: 'P2', supplier_id: 'S2', hover_sku: 'HC-INV-5K48', status: 'ACTIVE' },
       { product_id: 'P3', supplier_id: 'S1', hover_sku: 'HC-INV-12K48', status: 'ACTIVE' }, { product_id: 'P4', supplier_id: 'S3', hover_sku: 'HC-BAT-1024-48', status: 'ACTIVE' },
       { product_id: 'P5', supplier_id: 'S1', hover_sku: 'HC-PV-720', status: 'ACTIVE' }],
     Supplier_Prices: [
       { price_id: 'old', supplier_id: 'S1', product_id: 'P1', hover_sku: 'HC-INV-5K48', price_pesewas: 500000, approved_at: iso(20), superseded_at: iso(3) },
-      { price_id: 'a', supplier_id: 'S1', product_id: 'P1', hover_sku: 'HC-INV-5K48', price_pesewas: 580000, approved_at: iso(3), confirmed_at: iso(3), superseded_at: '' },
+      { price_id: 'a', supplier_id: 'S1', product_id: 'P1', hover_sku: 'HC-INV-5K48', price_pesewas: 600000, approved_at: iso(3), confirmed_at: iso(3), superseded_at: '' },
       { price_id: 'b', supplier_id: 'S2', product_id: 'P2', hover_sku: 'HC-INV-5K48', price_pesewas: 560000, approved_at: iso(5), confirmed_at: iso(5), superseded_at: '' },
-      { price_id: 'c', supplier_id: 'S1', product_id: 'P3', hover_sku: 'HC-INV-12K48', price_pesewas: 1250000, approved_at: iso(1), superseded_at: '' },
+      { price_id: 'c', supplier_id: 'S1', product_id: 'P3', hover_sku: 'HC-INV-12K48', price_pesewas: 1300000, approved_at: iso(1), superseded_at: '' },
       { price_id: 'd', supplier_id: 'S3', product_id: 'P4', hover_sku: 'HC-BAT-1024-48', price_pesewas: 1600000, approved_at: iso(1), superseded_at: '' },
       { price_id: 'e', supplier_id: 'S1', product_id: 'P5', hover_sku: 'HC-PV-720', price_pesewas: 123456, approved_at: iso(40), superseded_at: '' },
     ],
@@ -50,8 +50,8 @@ function reset() {
 check('cost x 1.25 rounded up to the cedi; latest approved cost by default; superseded rows ignored', () => {
   reset();
   const r = row('HC-INV-5K48');
-  assert.equal(r.source, 'SUPPLIER_COST'); assert.equal(r.costPesewas, 580000); assert.equal(r.supplier, 'Menshark'); assert.equal(r.supplierOffers, 2);
-  assert.equal(r.sellingGhs, 7250); // 5,800 x 1.25
+  assert.equal(r.source, 'SUPPLIER_COST'); assert.equal(r.costPesewas, 600000); assert.equal(r.supplier, 'Acme Solar'); assert.equal(r.supplierOffers, 2);
+  assert.equal(r.sellingGhs, 7500); // 6,000 x 1.25
   const pv = row('HC-PV-720'); assert.equal(pv.sellingGhs, 1544); // 1,234.56 x 1.25 = 1,543.2 -> 1,544
   deq([...pv.alerts], ['SUPPLIER_COST_STALE']); // 40 days > 30-day price stale limit
 });
@@ -59,7 +59,7 @@ check('cost x 1.25 rounded up to the cedi; latest approved cost by default; supe
 check('owner-fixed prices win over the formula and are flagged only if below the minimum markup', () => {
   reset();
   const r = row('HC-INV-12K48');
-  assert.equal(r.source, 'OWNER_FIXED'); assert.equal(r.sellingGhs, 15000); assert.equal(r.formulaGhs, 15625); deq([...r.alerts], []);
+  assert.equal(r.source, 'OWNER_FIXED'); assert.equal(r.sellingGhs, 15000); assert.equal(r.formulaGhs, 16250); deq([...r.alerts], []);
   sup.Supplier_Prices.find(x => x.price_id === 'c').price_pesewas = 1400000; // 14,000 x 1.15 = 16,100 > 15,000
   const r2 = row('HC-INV-12K48'); assert.equal(r2.sellingGhs, 15000); deq([...r2.alerts], ['FIXED_BELOW_MINIMUM_MARKUP']);
   assert.equal(row('HC-BAT-1500-48').sellingGhs, 24000); // owner price with no supplier cost yet
@@ -69,7 +69,7 @@ check('suspended suppliers, expired prices and products moved to another SKU are
   reset();
   assert.equal(row('HC-BAT-1024-48').source, 'NO_PRICE'); // only offer is from a suspended supplier
   sup.Supplier_Prices.find(x => x.price_id === 'a').valid_until = new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10);
-  assert.equal(row('HC-INV-5K48').costPesewas, 560000); // falls back to RT's current price
+  assert.equal(row('HC-INV-5K48').costPesewas, 560000); // falls back to the second supplier's current price
   sup.Supplier_Products.find(x => x.product_id === 'P2').hover_sku = 'HC-INV-10K48';
   assert.equal(row('HC-INV-5K48').source, 'NO_PRICE');
 });
@@ -77,13 +77,13 @@ check('suspended suppliers, expired prices and products moved to another SKU are
 check('cost basis LOWEST / HIGHEST picks across suppliers', () => {
   reset();
   route('OWNER', 'price.settings.save', { costBasis: 'LOWEST' }); assert.equal(row('HC-INV-5K48').sellingGhs, 7000); // 5,600 x 1.25
-  route('OWNER', 'price.settings.save', { costBasis: 'HIGHEST' }); assert.equal(row('HC-INV-5K48').sellingGhs, 7250);
+  route('OWNER', 'price.settings.save', { costBasis: 'HIGHEST' }); assert.equal(row('HC-INV-5K48').sellingGhs, 7500);
 });
 
 check('per-SKU markup and standard markup changes flow through; never below the minimum', () => {
   reset();
   route('OWNER', 'price.settings.save', { standardMarkupPct: 30, skuMarkupPct: { 'HC-PV-720': 20 } });
-  assert.equal(row('HC-INV-5K48').sellingGhs, 7540); // 5,800 x 1.30
+  assert.equal(row('HC-INV-5K48').sellingGhs, 7800); // 6,000 x 1.30
   const pv = row('HC-PV-720'); assert.equal(pv.markupSource, 'SKU'); assert.equal(pv.sellingGhs, 1482); // 1,234.56 x 1.2 = 1,481.47 -> 1,482
   assert.throws(() => route('OWNER', 'price.settings.save', { minMarkupPct: 22 }), /INVALID_INPUT/); // SKU markup 20% < new minimum
   route('OWNER', 'price.settings.save', { skuMarkupPct: { 'HC-PV-720': null } });
@@ -99,7 +99,7 @@ check('settings: owner only, validated, audited, preserve supplier-portal keys',
     { skuMarkupPct: { 'HC-INV-5K48': 5 } }, { costBasis: 'CHEAPEST' }, { showPackagePrices: 'yes' }])
     assert.throws(() => route('OWNER', 'price.settings.save', bad), /INVALID_INPUT/, JSON.stringify(bad));
   route('OWNER', 'price.settings.save', { fixedPricesGhs: { 'HC-INV-5K48': 7100, 'HC-INV-12K48': null } });
-  assert.equal(row('HC-INV-5K48').sellingGhs, 7100); assert.equal(row('HC-INV-12K48').sellingGhs, 15625); // fixed price removed -> formula
+  assert.equal(row('HC-INV-5K48').sellingGhs, 7100); assert.equal(row('HC-INV-12K48').sellingGhs, 16250); // fixed price removed -> formula
   const saved = JSON.parse(props.get('SUPPLIER_SETTINGS')); assert.equal(saved.staleDays, 9); assert.equal(saved.trigger.enabled, true);
   assert.equal(audits.at(-1)[1], 'SELLING_PRICE_SETTINGS_CHANGED');
   assert.ok(tabs.get('Selling_Prices').rows.length > 30 && tabs.get('Package_Prices').rows.length === 169); // workbook tabs refreshed
@@ -114,8 +114,8 @@ check('catalogue fallback keeps today\'s price list for items without a supplier
 check('customer channel: selling prices only, package prices only when switched on and complete', () => {
   reset();
   let pub = ctx.ppPublic_(); const text = JSON.stringify(pub);
-  for (const w of ['cost', 'Cost', 'markup', 'Markup', 'supplier', 'Menshark', '580000', 'pesewa']) assert.ok(!text.includes(w), 'leaks ' + w);
-  assert.equal(pub.components['HC-INV-5K48'], 7250); assert.equal(pub.packagePrices, false); deq(pub.packages, {});
+  for (const w of ['cost', 'Cost', 'markup', 'Markup', 'supplier', 'Acme', '600000', 'pesewa']) assert.ok(!text.includes(w), 'leaks ' + w);
+  assert.equal(pub.components['HC-INV-5K48'], 7500); assert.equal(pub.packagePrices, false); deq(pub.packages, {});
   // price every BoQ SKU, then switch package prices on
   const all = new Set(Object.values(ctx.PP_CONFIG_.boq).flat().map(l => l[0]));
   catalog = [...all].map(s => [s, s, 'Unit', 100, 0, 0, 100, 100, 'Hardware']);
@@ -147,7 +147,7 @@ check('CSV exports carry selling prices only', () => {
   const c = route('SUPERVISOR', 'price.export', { kind: 'components' });
   assert.match(c.filename, /^selling_prices_\d{4}-\d{2}-\d{2}\.csv$/);
   assert.equal(c.csv.split('\n')[0], 'sku,item,unit,selling_price_ghs,price_source,date');
-  assert.ok(!/580000|5800|Menshark/.test(c.csv)); assert.ok(c.csv.includes('HC-INV-5K48'));
+  assert.ok(!/600000|Acme/.test(c.csv)); assert.ok(c.csv.includes('HC-INV-5K48'));
   const p = route('OWNER', 'price.export', { kind: 'packages' });
   assert.equal(p.csv.trim().split('\n').length, 169);
   assert.throws(() => route('OWNER', 'price.export', { kind: 'costs' }), /INVALID_INPUT/);

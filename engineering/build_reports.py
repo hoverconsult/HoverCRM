@@ -27,6 +27,8 @@ def mk(sell, cost):  # markup on cost; owner rule 14 Dec: selling >= cost x 1.15
 sys.path.insert(0, HERE)
 from engine import Catalogue  # noqa: E402
 C = Catalogue()
+if not C.has_private_costs:
+    sys.exit('build_reports needs engineering/private/supplier_costs.csv (private supplier costs; not in the repo)')
 STD = C.P['STANDARD_MARKUP_ON_COST']
 def cost(sku):
     return float(C.procurement_candidate(sku)['procurement_price_ghs'])
@@ -68,7 +70,7 @@ exc = [
          detail='Historical guide uses VAT 15% + NHIL 2.5% + GETFund 2.5% = 20%; v1 Settings keeps tax at 0. Current applicable rate not verified.',
          required_action='Confirm current GRA tax treatment before any customer quotation.'),
     dict(id='CX-11', status='OPEN', severity='POLICY', item='VAT basis of Menshark costs',
-         detail=f'The 15 Dec list does not say whether costs include VAT. Selling prices here are cost × {1 + STD:.2f}. If costs exclude VAT and the VAT is not recoverable, the real cost is about 20% higher and the 25% markup falls to about 4% (1.25 ÷ 1.20); owner-confirmed 12kW (15,000 vs 12,500 × 1.2 = 15,000) and 15kWh (24,000 vs 23,400) would be at or near cost.',
+         detail=f'The 15 Dec list does not say whether costs include VAT. Selling prices here are cost × {1 + STD:.2f}. If costs exclude VAT and the VAT is not recoverable, the real cost is about 20% higher and the 25% markup falls to about 4% (1.25 ÷ 1.20); owner-confirmed 12kW (15,000 vs {cost("HC-INV-12K48") * 1.2:,.0f}) and 15kWh (24,000 vs {cost("HC-BAT-1500-48") * 1.2:,.0f}) would be at or near cost.',
          required_action='Confirm whether Menshark prices include VAT and whether Hover Consult recovers input VAT.'),
     dict(id='CX-12', status='OPEN', severity='PRICE_CONFLICT', item='Owner-confirmed prices below the 25% standard',
          detail='; '.join(f'{s}: confirmed GHS{float(C.owner_prices[s]["selling_price_ghs"]):,.0f} vs standard GHS{std(s):,.0f} ({mk(float(C.owner_prices[s]["selling_price_ghs"]), cost(s))} on cost)'
@@ -101,14 +103,14 @@ qs = [
     ('Q01', 'Exact make and model of the 5kW, 10kW and 12kW hybrid inverters you install (datasheets: PV Voc max, MPPT range/current/count, solar/grid/total charge current, surge, parallel units, BMS protocols).', 'Clears R03, R05–R07, R09, R10, R12 for all 168 packages.'),
     ('Q02', 'Exact battery models (5.12, 10.24, 15kWh class): nameplate kWh, BMS continuous discharge/charge A, parallel limit, protocol.', 'Clears R04 (15kWh class), R05, R07, R11, R12.'),
     ('Q03', 'ANSWERED 14 Dec: 15kWh battery = GHS24,000.', 'CX-03 resolved.'),
-    ('Q04', 'Read as: 12kW SELLING price GHS15,000, cost stays GHS12,500 (Menshark ref). Correct? And is the Menshark 12kW the same unit as HC-INV-12K48?', 'CX-01: 42 packages use the 12kW unit.'),
+    ('Q04', f'Read as: 12kW SELLING price GHS15,000, cost stays GHS{cost("HC-INV-12K48"):,.0f} (Menshark ref). Correct? And is the Menshark 12kW the same unit as HC-INV-12K48?', 'CX-01: 42 packages use the 12kW unit.'),
     ('Q05', 'May 550W panels be used on 5kW/48V packages? (catalogue note restricts them to 24V systems)', 'Currently excluded from packages.'),
     ('Q06', 'When required PV exceeds the 5kW unit\'s 6.2kW, do you prefer upsizing to 10kW (current engine) or 5kW + supplementary MPPT (needs MPPT datasheet)?', 'Affects inverter in the 5kW-band packages that were upsized.'),
     ('Q07', 'Hours of grid/generator available to recharge after a 24h outage (engine assumes 12h).', 'Drives R06 and inverter upsizing for 24h packages.'),
     ('Q08', 'Margin rules set (minimum cost x 1.15, standard cost x 1.25). Still needed: costs for SKUs with no Menshark match and the installation pricing method per package class.', 'Every package stays INCOMPLETE until costs are entered (CX-09).'),
     ('Q10', 'Do the Menshark prices (15 Dec) include VAT, and do you recover input VAT?', 'CX-11: decides whether the 25% markup is real.'),
-    ('Q11', 'Keep 15kWh at GHS24,000 and 12kW at GHS15,000, or move them to the 25% standard (24,375 and 15,625)?', 'CX-12.'),
-    ('Q12', 'Is the Growatt 5kW (cost 5,800) the 5kW inverter you sell? At 25% it prices at 7,250 instead of the historical 9,000.', 'CX-13.'),
+    ('Q11', f'Keep 15kWh at GHS24,000 and 12kW at GHS15,000, or move them to the 25% standard ({std("HC-BAT-1500-48"):,.0f} and {std("HC-INV-12K48"):,.0f})?', 'CX-12.'),
+    ('Q12', f'Is the Growatt 5kW (cost {cost("HC-INV-5K48"):,.0f}) the 5kW inverter you sell? At 25% it prices at {std("HC-INV-5K48"):,.0f} instead of the historical {hist("HC-INV-5K48"):,.0f}.', 'CX-13.'),
     ('Q09', 'Upload the Supplier Price Book (8 Dec) and the 13-family marketing catalogue.', 'MD-01, MD-02.'),
 ]
 
