@@ -12,7 +12,7 @@ Internal. Nothing in this folder is customer-facing (the customer builder strips
 | `schematic_v2.py` → `out/schematics/*.svg` | Single-line diagrams drawn from the v2 configs (`hc.schematic.v2`) |
 | `build_reports.py` | Commercial exceptions, missing data, owner questions |
 | `catalogue/owner_prices.csv` | Owner-confirmed selling prices (override historical refs) |
-| `build_workbook.py` → `out/Hover_Consult_168_Package_BoQ_v2.1_2026-12-14_DRAFT.xlsx` | Pricing workbook: yellow input cells for selling price / unit cost, formula margin checks (≥ cost × 1.15) |
+| `build_workbook.py` → `out/Hover_Consult_168_Package_BoQ_v2.2_2026-12-15_DRAFT.xlsx` | Pricing workbook: yellow input cells for selling price / unit cost; selling = owner price, else cost × 1.25 (standard markup), else historical; formula margin checks (≥ cost × 1.15) |
 | `export_rec_config.py` → `apps-script/RecommendationConfig.gs` | Customer-safe config for the Apps Script recommendation engine (`Recommendation.gs`) |
 | `../tools/build_customer_packages_v2.py` → `customer-app/data/packages.json` | Solar Mall Route 2 data (no costs, no unapproved prices) |
 | `catalogue/approved_package_prices.csv` (optional) | `package_id,residential_ghs,institutional_ghs,status` with status OWNER_APPROVED; only then does a PASS/CONDITIONAL package show a price |

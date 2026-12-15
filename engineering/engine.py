@@ -43,16 +43,29 @@ class Catalogue:
         except ValueError:
             return r['value'], r['status']
 
+    def standard_price(self, sku):
+        """Supplier cost x (1 + STANDARD_MARKUP_ON_COST), rounded to the cedi; None when no supplier cost is mapped."""
+        cand = self.procurement_candidate(sku)
+        if not cand or 'STANDARD_MARKUP_ON_COST' not in self.P:
+            return None
+        return float(math.floor(float(cand['procurement_price_ghs']) * (1 + self.P['STANDARD_MARKUP_ON_COST']) + 0.5))  # half up, as Excel ROUND
+
     def price(self, sku):
-        """Selling price used: owner-confirmed price if any, else the v1 historical selling reference."""
+        """Selling price used: owner-confirmed price, else supplier cost at the standard markup (owner, 15 Dec 2026),
+        else the v1 historical selling reference."""
         if sku in self.owner_prices:
             return float(self.owner_prices[sku]['selling_price_ghs'])
+        sp = self.standard_price(sku)
+        if sp is not None:
+            return sp
         v = self.items[sku]['historical_selling_ref_ghs']
         return float(v) if v not in ('', None) else None
 
     def price_basis(self, sku):
         if sku in self.owner_prices:
             return 'OWNER_CONFIRMED'
+        if self.standard_price(sku) is not None:
+            return 'STANDARD_MARKUP_ON_COST'
         return 'HISTORICAL_REF_UNCONFIRMED' if self.items[sku]['historical_selling_ref_ghs'] not in ('', None) else 'MISSING_PRICE'
 
     def provenance(self, status):

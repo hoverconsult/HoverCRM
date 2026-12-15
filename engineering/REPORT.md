@@ -1,10 +1,20 @@
-# 168-package regeneration on the 5kW/48V platform — v2.1 DRAFT (14 Dec 2026)
+# 168-package regeneration on the 5kW/48V platform — v2.2 DRAFT (15 Dec 2026)
+
+## v2.2 changes (15 Dec 2026)
+
+- **Menshark cost list loaded**: all 70 items from the owner's 15 Dec list (plus the 8 Dec RT 6kW ref) in `catalogue/supplier_products.csv` and the workbook's Supplier_Refs sheet, each with its 25% standard selling price. VAT basis NOT stated (CX-11).
+- **Standard markup 25% on cost** (owner decision, 15 Dec; `rules.json` STANDARD_MARKUP_ON_COST, Settings!B4). Price order: owner-confirmed → cost × 1.25 (rounded to the cedi) → historical v1 reference. The 15% minimum stays as the floor.
+- **Costs mapped to 9 SKUs** (identical nominal rating only; equivalence UNVERIFIED): 15kWh ← 48V 300Ah, 10kWh ← 48V 200Ah, 630W ← 630W, 12kW ← Menshark 12kW, 5kW ← Growatt 5kW, AC SPD, DC SPD, ATS ← ATS 63A single phase.
+- **Price changes**: 5kW inverter 9,000 → 7,250 (CX-13); 10kWh battery 21,000 → 20,625; 630W 1,500 → 1,625; AC SPD 175, DC SPD 175, ATS 313 (were unpriced). Kept (owner-confirmed, CX-12): 15kWh 24,000 (standard 24,375), 12kW 15,000 (standard 15,625).
+- **Package totals (incl. 20% installation)**: 80 packages on the 5kW inverter fall by GHS1,304–2,414; 88 packages on 10/12kW rise by GHS586 (backup) or 796 (solar) for the newly priced SPD/ATS. No equipment selection changed. 26/26 engineering tests pass; workbook 0 formula errors.
+- Still unpriced: battery DC breaker, PV isolator, busbar. Still no cost: 5.12kWh battery, 10kW inverter, 600W/720W panels, accessory lots (Menshark sells per piece/metre).
+
 
 ## v2.1 changes (14 Dec 2026)
 
 - **Owner prices** (`catalogue/owner_prices.csv`, OWNER_CONFIRMED): 15kWh battery GHS24,000; 12kW inverter selling GHS15,000 (read as the selling price; Menshark 12kW procurement ref stays GHS12,500 → 20.0% markup). CX-01, CX-02, CX-03 resolved.
 - **15% rule** (C01_MIN_MARKUP, `rules.json` MIN_MARKUP_ON_COST 0.15): selling ≥ cost × 1.15 on every line and every package. Engine flags MARGIN_BELOW_MIN; workbook checks each line and package with formulas.
-- **Pricing workbook** `out/Hover_Consult_168_Package_BoQ_v2.1_2026-12-14_DRAFT.xlsx`: Price_Inputs (one row per SKU; yellow = type your selling price or unit cost), BoQ (all 2,548 lines; pale-yellow line override where the price is doubtful), Packages (formula totals, lines below 15%, margin check PASS/FAIL/INCOMPLETE). 17,112 formulas, 0 errors. All 168 packages are INCOMPLETE until unit costs are entered: only 4 SKUs have a supplier cost reference.
+- **Pricing workbook** `out/Hover_Consult_168_Package_BoQ_v2.1_2026-12-14_DRAFT.xlsx` (superseded by v2.2; in git history): Price_Inputs (one row per SKU; yellow = type your selling price or unit cost), BoQ (all 2,548 lines; pale-yellow line override where the price is doubtful), Packages (formula totals, lines below 15%, margin check PASS/FAIL/INCOMPLETE). 17,112 formulas, 0 errors. All 168 packages are INCOMPLETE until unit costs are entered: only 4 SKUs have a supplier cost reference.
 - **Rules R18–R24** (14 Dec architecture revision): package minimum inverter/battery/48V architecture, retail exemption (R21, warning only), charger-driven inverter selection (R22), expansion readiness (R23, bounded, never "unlimited"), specification provenance (R24: MANUFACTURER_VERIFIED / OWNER_CONFIRMED / OWNER_CATALOGUE / ENGINEERING_ASSUMPTION / UNKNOWN).
 - **Larger inverter list** `out/packages_requiring_larger_inverter.csv`: 62 packages (25 upsized above their band for charging or PV, 25 where even 12kW cannot cover charging/PV, 12 loads above the 9.6kW band).
 - **Apps Script** `Recommendation.gs` + generated `RecommendationConfig.gs`: port of the engine for Solar Mall Route 3 (`portal.recommend`); matches the Python engine on all 168 configs (`tests/recommendation.test.js`). Contains ratings and selling-price ranks only; no costs or margins.

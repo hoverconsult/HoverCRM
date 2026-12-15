@@ -169,31 +169,101 @@ for sku, item in [('HC-PRO-BATDC', 'Battery DC breaker / fuse (rated to bank cur
                          eligibility_note='Required for a compliant install; price and model needed', mandatory_spec_completeness='n/a'))
 
 # --- supplier-specific procurement references (§16). Never merged into generic classes. -------
-SUP = '8 Dec 2026 supplier comparison as quoted in ' + INSTR + ' §16 (price book file itself not in project)'
-supplier = [
-    # supplier, class, rating, unit, ghs, candidate_sku, retail/package note
-    ('Menshark', 'panel', 560, 'W', 1100, '', 'No 560W SKU in catalogue; import as new supplier model'),
-    ('Menshark', 'panel', 630, 'W', 1300, 'HC-PV-630', 'Same nominal rating as HC-PV-630; model equivalence unverified'),
-    ('Menshark', 'battery', 200, 'Ah', 16500, 'HC-BAT-1024-48', 'Only equivalent if 51.2V LiFePO4 (=10.24kWh); voltage/chemistry/BMS unverified'),
-    ('Menshark', 'battery', 300, 'Ah', 19500, 'HC-BAT-1500-48', 'Only comparable if 51.2V LiFePO4 (=15.36kWh); voltage/chemistry/BMS unverified'),
-    ('Menshark', 'mppt_controller', 100, 'A', 2400, '', 'Candidate supplementary MPPT; voltage and PV limits unknown'),
-    ('Menshark', 'inverter', 3.2, 'kW', 3200, '', 'Below 5kW: retail only'),
-    ('Menshark', 'inverter', 4.2, 'kW', 3800, '', 'Below 5kW: retail only'),
-    ('Menshark', 'inverter', 6.2, 'kW', 4000, '', 'Separate model; do not merge with HC-INV-5K48 (its 6.2kW is PV input, not AC rating)'),
-    ('Menshark', 'inverter', 10.2, 'kW', 6800, '', 'Separate model; not merged with HC-INV-10K48 until datasheet equivalence approved'),
-    ('Menshark', 'inverter', 11, 'kW', 7800, '', 'Separate model'),
-    ('Menshark', 'inverter', 12, 'kW', 12500, 'HC-INV-12K48', 'Same nominal rating as HC-INV-12K48; equivalence unverified (commercial exception if equivalent)'),
-    ('RT', 'inverter', 6, 'kW', 5800, '', 'Stock UNCONFIRMED per supplier comparison'),
+# Menshark ("Shark-M products") cost list pasted by the owner on 15 Dec 2026 (project thread
+# "Calculate Menshark markup percentages"); it supersedes the 8 Dec references quoted in §16 (same prices
+# where both exist). VAT basis of these costs is NOT stated (see CX-11). A candidate SKU is set only where
+# the nominal rating is identical; technical equivalence stays UNVERIFIED until a datasheet is approved.
+SUP = 'Menshark cost list, Ransford, project thread 15 Dec 2026 (VAT basis not stated)'
+UNVER = 'equivalence UNVERIFIED'
+MEN = [
+    # item as written by the supplier, class, rating, rating unit, price unit, GHS, candidate SKU, note
+    ('48V 300Ah battery', 'battery', 300, 'Ah', 'Unit', 19500, 'HC-BAT-1500-48', 'Only comparable if 51.2V LiFePO4 (=15.36kWh); ' + UNVER),
+    ('48V 200Ah battery', 'battery', 200, 'Ah', 'Unit', 16500, 'HC-BAT-1024-48', 'Only equivalent if 51.2V LiFePO4 (=10.24kWh); ' + UNVER),
+    ('48V 420Ah battery', 'battery', 420, 'Ah', 'Unit', 30500, '', 'No ~21.5kWh SKU in catalogue'),
+    ('Huawei battery', 'battery', '', '', 'Unit', 8600, '', 'Capacity and voltage not stated'),
+    ('Eve battery', 'battery', '', '', 'Unit', 8000, '', 'Capacity and voltage not stated'),
+    ('12V 120Ah battery', 'battery', 120, 'Ah', 'Unit', 2100, '', '12V: retail only'),
+    ('24V 300Ah battery', 'battery', 300, 'Ah', 'Unit', 10500, '', '24V ~7.68kWh; nearest SKU HC-BAT-720-24 (7.2kWh) is not the same rating'),
+    ('MPPT 100A', 'mppt_controller', 100, 'A', 'Unit', 2400, '', 'Candidate supplementary MPPT; voltage and PV limits unknown'),
+    ('MPPT 200A', 'mppt_controller', 200, 'A', 'Unit', 3400, '', 'Voltage and PV limits unknown'),
+    ('6mm cable', 'cabling', 6, 'mm2', 'Roll', 1600, '', 'Roll length not stated; HC-CAB-PV is a priced lot, not comparable'),
+    ('4mm cable', 'cabling', 4, 'mm2', 'Roll', 1100, '', 'Roll length not stated'),
+    ('3-way breaker box', 'protection', 3, 'way', 'Unit', 30, '', ''),
+    ('5-way breaker box', 'protection', 5, 'way', 'Unit', 50, '', ''),
+    ('8-way breaker box', 'protection', 8, 'way', 'Unit', 80, '', ''),
+    ('12-way breaker box', 'protection', 12, 'way', 'Unit', 120, '', 'Same price as HC-PRO-AC selling ref (GHS120): see CX-08'),
+    ('15-way breaker box', 'protection', 15, 'way', 'Unit', 150, '', ''),
+    ('24-way breaker box', 'protection', 24, 'way', 'Unit', 240, '', ''),
+    ('MCCB 200A', 'protection', 200, 'A', 'Unit', 350, '', 'Candidate battery DC breaker; AC/DC rating not stated'),
+    ('MCCB 125A', 'protection', 125, 'A', 'Unit', 250, '', 'Candidate battery DC breaker; AC/DC rating not stated'),
+    ('MCCB 160A', 'protection', 160, 'A', 'Unit', 300, '', 'Candidate battery DC breaker; AC/DC rating not stated'),
+    ('DC SPD', 'protection', '', '', 'Unit', 140, 'HC-PRO-SPD-DC', 'Voltage rating not stated; ' + UNVER),
+    ('AC SPD', 'protection', '', '', 'Unit', 140, 'HC-PRO-SPD-AC', 'Type not stated; ' + UNVER),
+    ('Rails', 'mounting', '', '', 'Unit', 200, '', 'Unit vs HC-MNT-RAIL "Set" not confirmed'),
+    ('ATS 125A (single phase)', 'protection', 125, 'A', 'Unit', 350, '', ''),
+    ('ATS 125A (3-phase)', 'protection', 125, 'A', 'Unit', 400, '', ''),
+    ('ATS 63A (single phase)', 'protection', 63, 'A', 'Unit', 250, 'HC-PRO-ATS', 'Residential single-phase changeover; ' + UNVER),
+    ('ATS 63A (3-phase)', 'protection', 63, 'A', 'Unit', 300, '', ''),
+    ('560W panel', 'panel', 560, 'W', 'Panel', 1100, '', 'No 560W SKU in catalogue; import as new supplier model'),
+    ('630W panel', 'panel', 630, 'W', 'Panel', 1300, 'HC-PV-630', 'Same nominal rating as HC-PV-630; ' + UNVER),
+    ('6mm double cable', 'cabling', 6, 'mm2', 'Roll', 3400, '', 'Roll length not stated'),
+    ('4mm double cable', 'cabling', 4, 'mm2', 'Roll', 2400, '', 'Roll length not stated'),
+    ('Menshark 1kW inverter', 'inverter', 1, 'kW', 'Unit', 1900, '', 'Below 5kW: retail only'),
+    ('Menshark 2.2kW inverter', 'inverter', 2.2, 'kW', 'Unit', 2400, '', 'Below 5kW: retail only'),
+    ('Menshark 3.2kW inverter', 'inverter', 3.2, 'kW', 'Unit', 3200, '', 'Below 5kW: retail only'),
+    ('Menshark 4.2kW inverter', 'inverter', 4.2, 'kW', 'Unit', 3800, '', 'Below 5kW: retail only'),
+    ('Menshark 6.2kW inverter', 'inverter', 6.2, 'kW', 'Unit', 4000, '', 'Separate model; do not merge with HC-INV-5K48 (its 6.2kW is PV input, not AC rating)'),
+    ('Menshark 10.2kW inverter', 'inverter', 10.2, 'kW', 'Unit', 6800, '', 'Separate model; not merged with HC-INV-10K48 until datasheet equivalence approved'),
+    ('Menshark 11kW inverter (parallel)', 'inverter', 11, 'kW', 'Unit', 9200, '', 'Separate model'),
+    ('Menshark 11kW inverter (non-parallel)', 'inverter', 11, 'kW', 'Unit', 7800, '', 'Separate model'),
+    ('Menshark 12kW inverter', 'inverter', 12, 'kW', 'Unit', 12500, 'HC-INV-12K48', 'Same nominal rating as HC-INV-12K48; ' + UNVER),
+    ('Growatt 5kW inverter', 'inverter', 5, 'kW', 'Unit', 5800, 'HC-INV-5K48', 'Same nominal rating as HC-INV-5K48; must meet the owner-confirmed 6.2kW PV input; ' + UNVER),
+    ('Growatt 6kW inverter', 'inverter', 6, 'kW', 'Unit', 6800, '', 'Separate model'),
+    ('Growatt 12kW inverter', 'inverter', 12, 'kW', 'Unit', 12500, '', 'Same cost as Menshark 12kW (the HC-INV-12K48 cost reference)'),
+    ('DC breaker 32A', 'protection', 32, 'A', 'Unit', 60, '', 'Candidate PV string breaker'),
+    ('DC breaker 20A', 'protection', 20, 'A', 'Unit', 60, '', 'Candidate PV string breaker'),
+    ('AC breaker 63A', 'protection', 63, 'A', 'Unit', 60, '', ''),
+    ('AC breaker 32A', 'protection', 32, 'A', 'Unit', 60, '', ''),
+    ('AC breaker 125A (4P)', 'protection', 125, 'A', 'Unit', 200, '', ''),
+    ('AC breaker 100A (2P)', 'protection', 100, 'A', 'Unit', 100, '', ''),
+    ('AVS', 'protection', '', '', 'Unit', 140, '', 'Automatic voltage switcher'),
+    ('Solar pump 1.5HP', 'appliance', 1.5, 'HP', 'Unit', 2700, '', ''),
+    ('Solar pump 2HP', 'appliance', 2, 'HP', 'Unit', 3200, '', ''),
+    ('Solar air conditioner 1.5HP', 'appliance', 1.5, 'HP', 'Unit', 6500, '', ''),
+    ('Solar air conditioner 2HP', 'appliance', 2, 'HP', 'Unit', 7000, '', ''),
+    ('25mm2 battery cable', 'cabling', 25, 'mm2', 'Metre', 90, '', 'Per metre; HC-CAB-BAT is a priced lot, not comparable'),
+    ('35mm2 battery cable', 'cabling', 35, 'mm2', 'Metre', 120, '', 'Per metre'),
+    ('50mm2 battery cable', 'cabling', 50, 'mm2', 'Metre', 180, '', 'Per metre'),
+    ('75mm2 battery cable', 'cabling', 75, 'mm2', 'Metre', 200, '', 'Per metre'),
+    ('Cable lug', 'cabling', '', '', 'Piece', 8, '', ''),
+    ('Middle clamp', 'mounting', '', '', 'Piece', 15, '', 'HC-MNT-CLAMP is a priced lot, not comparable'),
+    ('End clamp', 'mounting', '', '', 'Piece', 15, '', ''),
+    ('Roof clamp', 'mounting', '', '', 'Piece', 30, '', ''),
+    ('Roof bracket (T-shape)', 'mounting', '', '', 'Piece', 25, '', ''),
+    ('Roof bracket (V-shape)', 'mounting', '', '', 'Piece', 15, '', ''),
+    ('High-voltage battery', 'battery', '', '', 'Unit', 174000, '', 'Capacity and voltage not stated'),
+    ('High-voltage inverter 50kVA', 'inverter', 50, 'kVA', 'Unit', 65000, '', 'Commercial; engineering review'),
+    ('High-voltage inverter 30kVA', 'inverter', 30, 'kVA', 'Unit', 35000, '', 'Commercial; engineering review'),
+    ('MC4 connectors', 'cabling', '', '', 'Pair', 15, '', 'HC-CAB-MC4 is a priced lot, not comparable'),
+    ('MC4 Y connector', 'cabling', '', '', 'Unit', 60, '', ''),
+    ('MC4 3-to-1 connector', 'cabling', '', '', 'Unit', 120, '', ''),
 ]
-sup_rows = []
-for i, (s, c, rat, u, ghs, cand, note) in enumerate(supplier, 1):
-    sup_rows.append(dict(supplier_product_id=f'SUP-{s[:3].upper()}-{i:03d}', supplier=s, supplier_product_code='MISSING',
-                         equipment_class=c, nominal_rating=rat, rating_unit=u, manufacturer='MISSING', model='MISSING',
-                         procurement_price_ghs=ghs, price_date='2026-12-08', price_status='DATED_REFERENCE_NOT_LIVE',
-                         stock_status='UNCONFIRMED', lead_time_days='MISSING', warranty='MISSING',
+supplier = [('Menshark',) + m for m in MEN] + [
+    ('RT', '6kW inverter', 'inverter', 6, 'kW', 'Unit', 5800, '', 'Stock UNCONFIRMED per 8 Dec supplier comparison')]
+sup_rows, n_by = [], {}
+for (s, item, c, rat, u, pu, ghs, cand, note) in supplier:
+    n_by[s] = n_by.get(s, 0) + 1
+    src, date = (SUP, '2026-12-15') if s == 'Menshark' else ('8 Dec 2026 supplier comparison as quoted in ' + INSTR + ' §16', '2026-12-08')
+    sup_rows.append(dict(supplier_product_id=f'SUP-{s[:3].upper()}-{n_by[s]:03d}', supplier=s, supplier_item=item,
+                         supplier_product_code='MISSING', equipment_class=c, nominal_rating=rat, rating_unit=u, price_unit=pu,
+                         manufacturer='Growatt' if item.startswith('Growatt') else ('Menshark' if item.startswith('Menshark') else 'MISSING'),
+                         model='MISSING', procurement_price_ghs=ghs, price_date=date, price_status='DATED_REFERENCE_NOT_LIVE',
+                         vat_basis='NOT_STATED', stock_status='UNCONFIRMED', lead_time_days='MISSING', warranty='MISSING',
                          candidate_catalogue_sku=cand, technical_equivalence='UNVERIFIED',
-                         package_eligibility='RETAIL_ONLY' if (c == 'inverter' and rat < 5) else 'PENDING_SPECS',
-                         note=note, source=SUP))
+                         package_eligibility='RETAIL_ONLY' if (c == 'inverter' and u == 'kW' and rat < 5) else 'PENDING_SPECS',
+                         note=note, source=src))
+assert len({r['candidate_catalogue_sku'] for r in sup_rows if r['candidate_catalogue_sku']}) == \
+    sum(1 for r in sup_rows if r['candidate_catalogue_sku']), 'one supplier cost per catalogue SKU'
 
 def write(name, rows):
     with open(os.path.join(OUT, name), 'w', newline='') as fh:
