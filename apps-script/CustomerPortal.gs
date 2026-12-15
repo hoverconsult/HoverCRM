@@ -1,7 +1,7 @@
 // Solar Mall customer API. Unsigned public channel with a fixed allowlist, size limits,
 // a honeypot and rate limits. It never returns staff, supplier cost or margin data, and it
 // never trusts prices sent by the browser: every estimate is recomputed from the pricing workbook.
-const PORTAL_VERSION='1.1.0-phase2';
+const PORTAL_VERSION='1.2.0-phase3';
 const PORTAL_SCHEMA={
   Portal_Requests:['company_id','request_id','reference','kind','created_at','name','phone_e164','email','location','customer_type','package_id','items_json','estimate_pesewas','feasibility_status','referral_code','notes','status','handled_by','handled_at'],
   Portal_Tickets:['company_id','ticket_id','reference','created_at','name','phone_e164','email','location','gps','category','priority','installed_by','system_summary','description','status','assigned_user_id','resolved_at'],
@@ -59,7 +59,10 @@ function portalOrder_(p){
 function portalTicket_(p){
   if(!PORTAL_TICKET_CATEGORIES.includes(p.category)||!['NORMAL','URGENT','EMERGENCY'].includes(p.priority||'NORMAL')||!['HOVER','OTHER','UNKNOWN'].includes(p.installedBy||'UNKNOWN'))fail_('INVALID_INPUT');
   const c=portalContact_(p),desc=textField_(p.description,2000);portalWrite_(p);
-  return lock_(()=>{const row=portalAdd_('Portal_Tickets',Object.assign({ticket_id:id_(),reference:portalReference_('T'),created_at:new Date().toISOString(),gps:textField_(p.gps||'',30,false),category:p.category,priority:p.priority||'NORMAL',installed_by:p.installedBy||'UNKNOWN',system_summary:textField_(p.systemSummary||'',300,false),description:desc,status:'OPEN'},c));return {reference:row.reference,status:row.status};});
+  const out=lock_(()=>{const row=portalAdd_('Portal_Tickets',Object.assign({ticket_id:id_(),reference:portalReference_('T'),created_at:new Date().toISOString(),gps:textField_(p.gps||'',30,false),category:p.category,priority:p.priority||'NORMAL',installed_by:p.installedBy||'UNKNOWN',system_summary:textField_(p.systemSummary||'',300,false),description:desc,status:'OPEN'},c));return {reference:row.reference,status:row.status};});
+  // Phase 3: acknowledge the customer (email if given; WhatsApp message queued for staff) and alert staff. Best effort.
+  if(typeof woTicketReceived_==='function')woTicketReceived_(out.reference);
+  return out;
 }
 
 function portalSystem_(p){
@@ -112,6 +115,7 @@ function portalRoute_(op,p){
     case 'portal.referral.join':return portalReferralJoin_(p);
     case 'portal.referral.status':return portalReferralStatus_(p);
     case 'portal.ticketPhoto':return portalTicketPhoto_(p);
+    case 'portal.ticketStatus':return woTicketStatus_(p);
     default:fail_('NOT_FOUND');
   }
 }

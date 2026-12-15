@@ -10,7 +10,7 @@ export async function api(operation, payload = {}, channel = 'customer') {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ channel, operation, payload }),
-    signal: AbortSignal.timeout(channel === 'pay' ? 90000 : 30000),
+    signal: AbortSignal.timeout(channel === 'customer' ? 30000 : 90000),
   });
   if (!res.ok) throw Object.assign(Error('HTTP ' + res.status), { code: 'UNAVAILABLE' });
   const out = await res.json();

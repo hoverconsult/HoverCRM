@@ -3,8 +3,8 @@
   "private": true,
   "description": "Hover Consult CRM (Apps Script) and Solar Mall customer app",
   "scripts": {
-    "test": "node tests/pricing.test.js && node tests/native.test.js && node tests/portal.test.js && node tests/router.test.js && node tests/payments.test.js && node tests/recommendation.test.js && node tests/customer-data.test.mjs",
-    "test:e2e": "node tests/e2e/customer-app.e2e.js && node tests/e2e/staff-console.e2e.js && node tests/e2e/payment-page.e2e.js && node tests/e2e/finance-console.e2e.js",
+    "test": "node tests/pricing.test.js && node tests/native.test.js && node tests/portal.test.js && node tests/router.test.js && node tests/payments.test.js && node tests/suppliers.test.js && node tests/recommendation.test.js && node tests/customer-data.test.mjs && node tests/supplier-lib.test.mjs && node tests/workorders.test.js",
+    "test:e2e": "node tests/e2e/customer-app.e2e.js && node tests/e2e/staff-console.e2e.js && node tests/e2e/payment-page.e2e.js && node tests/e2e/finance-console.e2e.js && node tests/e2e/admin-shell.e2e.js && node tests/e2e/supplier-page.e2e.js && node tests/e2e/supplier-console.e2e.js && node tests/e2e/field-jobs.e2e.js",
     "build:data": "python3 tools/build_customer_data.py data/Hover_Consult_168_Package_BoQ_Approved.xlsx data/feasibility.json customer-app/data && python3 tools/build_customer_packages_v2.py engineering customer-app/data",
     "serve": "cd customer-app && python3 -m http.server 8765",
     "test:engineering": "python3 tests/engineering_test.py",
