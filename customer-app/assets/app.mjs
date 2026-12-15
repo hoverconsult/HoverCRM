@@ -1,4 +1,4 @@
-import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
+import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, applyLivePrices, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
 import { api, apiReady, errorText } from './api.mjs';
 import { renderPay, handlePaystackReturn } from './pay.mjs';
 
@@ -417,6 +417,14 @@ async function boot() {
   }
   await handlePaystackReturn().catch(() => {});
   route();
+  // Live selling prices (supplier cost x owner markup) replace the static list when the price service answers.
+  if (apiReady() && catalogue.items.length) api('portal.prices').then(live => {
+    ({ catalogue, packages } = applyLivePrices(catalogue, packages, live));
+    renderCatalogue(); renderFinder();
+    const [path, query] = location.hash.replace(/^#\//, '').split('?'), [v, id] = path.split('/');
+    if (v === 'packages' && id) renderPackage(decodeURIComponent(id), new URLSearchParams(query || '').get('c'));
+    if (v === 'cart') renderCart();
+  }).catch(() => {});
   if (apiReady()) api('portal.config').then(c => { if (c.commissionPct) $('#refer-intro').textContent += ` Current commission: ${c.commissionPct}% of the paid sale value.`; }).catch(() => {});
 }
 boot();
