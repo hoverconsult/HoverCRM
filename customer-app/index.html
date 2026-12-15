@@ -124,6 +124,7 @@
     <div class="tabs" role="tablist" aria-label="Service request type">
       <button role="tab" type="button" data-tab="problem" aria-selected="true">Report a problem</button>
       <button role="tab" type="button" data-tab="register" aria-selected="false">Register my system</button>
+      <button role="tab" type="button" data-tab="track" aria-selected="false">Track my report</button>
     </div>
     <form id="ticket-form" class="form" data-panel="problem" novalidate>
       <p class="safety">For your safety, do not open the inverter or battery, and do not climb onto the roof. If you smell burning or see smoke, switch off the main breaker and call us.</p>
@@ -155,6 +156,13 @@
       </fieldset>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn" type="submit">Send problem report</button>
+      <div class="result" aria-live="polite"></div>
+    </form>
+    <form id="track-form" class="form" data-panel="track" hidden novalidate>
+      <p>Enter the reference you received (it starts with HC-T-) and the phone number you used.</p>
+      <label>Report reference<input name="reference" maxlength="20" placeholder="HC-T-261215-ABCDE" autocapitalize="characters" required></label>
+      <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" required></label>
+      <button class="btn" type="submit">Check status</button>
       <div class="result" aria-live="polite"></div>
     </form>
     <form id="system-form" class="form" data-panel="register" hidden novalidate>

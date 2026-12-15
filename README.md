@@ -8,7 +8,7 @@ Solar business operating system for Hover Consult (Ghana).
 | `customer-app/` | Solar Mall customer PWA: Buy components, Get a package (materials beside the wiring diagram), Report a problem, Register my system, Refer and earn. Static, hosted on GitHub Pages. |
 | `tools/` | `build_customer_data.py`: builds customer-safe price and package JSON from the approved BoQ workbook and feasibility audit. |
 | `tests/` | Node unit tests (`npm test`) and a Playwright browser test (`npm run test:e2e`). |
-| `docs/` | [Phase 1 setup](docs/PHASE1_SETUP.md), [Phase 2 setup](docs/PHASE2_SETUP.md) , [Payments setup](docs/PAYMENTS_SETUP.md) and [Suppliers setup](docs/SUPPLIERS_SETUP.md): Apps Script paste guides. |
+| `docs/` | [Phase 1 setup](docs/PHASE1_SETUP.md), [Phase 2 setup](docs/PHASE2_SETUP.md) , [Payments setup](docs/PAYMENTS_SETUP.md) , [Suppliers setup](docs/SUPPLIERS_SETUP.md) and [Phase 3 field jobs setup](docs/PHASE3_SETUP.md): Apps Script paste guides. |
 
 Money is integer pesewas (GHS). Customer pages never include supplier cost, margin or staff entry points.
 

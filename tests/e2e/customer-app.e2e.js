@@ -8,7 +8,7 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await ctx.route(/fonts\.googleapis/,r=>r.abort());
   await ctx.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:`window.HC_CONFIG={apiUrl:'${API}',whatsapp:'233244358113'}`}));
   await ctx.route(API,async r=>{const body=JSON.parse(r.request().postData());calls.push(body);assert.equal(r.request().headers()['content-type'].startsWith('text/plain'),true);
-    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.ticketPhoto':{photoId:'p1',count:1}}[body.operation];
+    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.ticketPhoto':{photoId:'p1',count:1},'portal.ticketStatus':{reference:'HC-T-261215-ABCDE',stage:'ASSIGNED',workOrderReference:'HC-W-261215-QWERT',scheduledDate:'2026-12-18',completionSummary:''}}[body.operation];
     r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({success:true,data})});});
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
   // Referral link is remembered
@@ -52,11 +52,17 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await p.click('#refer-form button[type=submit]');await p.waitForSelector('#refer-mine .code');assert.match(await p.inputValue('#ref-link'),/\?ref=HCTEST22$/);
   // No staff entry points on customer pages
   const txt=await p.evaluate(()=>document.body.innerText);assert(!/staff|technician|warehouse|admin/i.test(txt),txt.match(/.{30}(staff|technician|warehouse|admin).{30}/i)?.[0]);
+  // Track my report: reference + phone, shows stage and planned date
+  await p.goto(BASE+'#/report?tab=track');await p.waitForSelector('#track-form:not([hidden])');
+  await p.fill('#track-form [name=reference]','hc-t-26');await p.fill('#track-form [name=phone]','0244358113');await p.click('#track-form button[type=submit]');assert.match(await p.textContent('#track-form .result'),/exactly as you received it/);
+  await p.fill('#track-form [name=reference]','hc-t-261215-abcde');await p.click('#track-form button[type=submit]');await p.waitForSelector('#track-form .result.ok ol.track');
+  const tr=calls.filter(c=>c.operation==='portal.ticketStatus').pop();assert.deepEqual(tr.payload,{reference:'HC-T-261215-ABCDE',phone:'0244358113'});
+  assert.equal(await p.locator('#track-form ol.track li.done').count(),2);assert.match(await p.textContent('#track-form li.now'),/Technician assigned/);assert.match(await p.textContent('#track-form .result'),/Planned visit: .*2026/);
   // Without an API URL the app falls back to WhatsApp
   const p2=await b.newPage();await p2.route(/fonts\.googleapis/,r=>r.abort());
   // Never let a test reach the live Apps Script: force an empty API URL for this page.
   await p2.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:"window.HC_CONFIG={apiUrl:'',whatsapp:'233244358113'}"}));await p2.route(/script\.google\.com/,r=>r.abort());await p2.goto(BASE+'#/report');
   await p2.fill('#ticket-form [name=description]','No power');await p2.fill('#ticket-form [name=name]','Esi');await p2.fill('#ticket-form [name=phone]','0551112222');await p2.fill('#ticket-form [name=location]','Kasoa');
   await p2.click('#ticket-form button[type=submit]');await p2.waitForSelector('#ticket-form .result.err a[href^="https://wa.me/233244358113"]');
-  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, ticket photos, WhatsApp fallback)');await b.close();
+  assert.deepEqual(errors,[]);console.log('PASS: customer app e2e (components, package+schematic, redesign guard, report, register, referral, ticket photos, track my report, WhatsApp fallback)');await b.close();
 })().catch(e=>{console.error(e);process.exit(1);});

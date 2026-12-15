@@ -57,6 +57,7 @@ details>summary{cursor:pointer;font-weight:600;color:var(--blue);margin:4px 0}
 .tabs [aria-selected=true],.ptabs [aria-selected=true]{color:var(--navy);border-bottom-color:var(--gold);background:transparent}
 .plist{overflow-x:auto}.prow{border:1px solid #cfdae6;border-radius:10px;padding:12px;margin:10px 0;background:#fbfdff}.prow h3{margin:0 0 6px;font-size:1rem}
 .prow dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 8px}.prow dt{font-weight:600;color:#44566b}.prow dd{margin:0;overflow-wrap:anywhere}
+.job .acts+.acts{margin-top:6px}.jphotos{display:flex;flex-wrap:wrap;gap:10px}.jphotos figure{margin:0;width:180px}.jphotos img{width:180px;height:140px;object-fit:cover;border-radius:8px;border:1px solid #cfdae6}.jphotos figcaption{font-size:.8rem}.timeline{padding-left:1.2em}.timeline li{margin:4px 0}a.wa{font-weight:700}.tag.IN_PROGRESS{background:#fff3d6;color:var(--warn)}.tag.DONE,.tag.RESOLVED{background:#e3f4ea;color:var(--ok)}.tag.CANCELLED{background:#eceff3;color:#55606e}
 .prow .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prow .acts button,.prow .acts select,.prow .acts input{width:auto;margin:0;padding:7px 12px}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#e6f0fa;font-size:.78rem;font-weight:700}
 .tag.EMERGENCY,.tag.FAIL,.tag.REJECTED,.tag.VOID{background:#fbe9e7;color:var(--bad)}.tag.URGENT,.tag.WARN,.tag.PENDING,.tag.PENDING_VERIFICATION{background:#fff3d6;color:var(--warn)}.tag.PASS,.tag.ACTIVE,.tag.VERIFIED,.tag.PAID,.tag.WON{background:#e3f4ea;color:var(--ok)}
@@ -151,6 +152,16 @@ details>summary{cursor:pointer;font-weight:600;color:var(--blue);margin:4px 0}
 <section id="portal" hidden><h2>Customer portal</h2><p id="psum" role="status"></p><div class="ptabs" role="tablist"><button data-t="Portal_Requests" aria-selected="true">Requests and orders</button><button data-t="Portal_Tickets">Problem reports</button><button data-t="Portal_Systems">Registered systems</button><button data-t="Referral_Commissions">Commissions</button><button data-t="Referrers">Referrers</button></div><label for="pfilter">Show</label><select id="pfilter"><option value="">All statuses</option></select><div id="plist" class="plist"></div><div id="pcommission" hidden><h3>Referral commission rate</h3><label for="prate">Commission (% of paid sale, 0 to 20)</label><input id="prate" type="number" min="0" max="20" step="0.5"><button id="psaverate">Save commission rate</button></div><pre id="pmsg" aria-live="polite"></pre><div id="pphotos"></div></section>
 </div>
 
+<div class="view" data-view="jobs" hidden>
+<div class="vhead"><div><h2>Field jobs</h2><p id="jsub">Work orders made from customer problem reports.</p></div><span class="spacer"></span><button id="jrefresh" class="ghost" type="button">Refresh</button></div>
+<p id="jsum" role="status"></p>
+<div class="tabs" role="tablist" aria-label="Which jobs"><button type="button" data-j="ACTIVE" aria-selected="true">Open</button><button type="button" data-j="DONE" aria-selected="false">Done</button><button type="button" data-j="CANCELLED" aria-selected="false">Cancelled</button><button type="button" data-j="" aria-selected="false">All</button></div>
+<div id="jlist" class="plist"></div>
+<div class="card" id="jdetail" hidden></div>
+<div class="card" id="jnotescard" hidden><h2>Customer messages to send on WhatsApp</h2><p class="hint">Emails go out automatically when the customer gave an email. This system has no WhatsApp or SMS API, so open each message in WhatsApp, press send, then mark it sent here.</p><div id="jnotes"></div></div>
+<pre id="jmsg" class="msg" aria-live="polite"></pre>
+</div>
+
 <div class="view" data-view="work" hidden>
 <div class="vhead"><div><h2>Technicians and work orders</h2><p id="wsub">Jobs, appointments and service tickets.</p></div><span class="spacer"></span><button id="wrefresh" class="ghost">Refresh</button></div>
 <div class="tabs" role="tablist"><button data-w="jobs" aria-selected="true">Work orders</button><button data-w="appts">Appointments</button><button data-w="tickets">Service tickets</button></div>
@@ -205,6 +216,7 @@ const dl=el('dl');for(const [k,label] of P_FIELDS[pTable]){if(r[k]===''||r[k]==n
 const acts=el('div',{className:'acts'});const sts=P_STATUS[pTable];const owner=pRole==='OWNER';
 if(sts.length&&(pTable!=='Referral_Commissions'||owner)){const sel=el('select',{ariaLabel:'New status'});for(const s of sts)sel.append(el('option',{value:s,textContent:s,selected:s===r.status}));const b=el('button',{type:'button',textContent:'Update status'});b.onclick=()=>pAct(b,async()=>{await run('portal.updateStatus',{table:pTable,id:r[P_ID[pTable]],status:sel.value});await pLoad()});acts.append(sel,b)}
 if(pTable==='Referral_Commissions'&&owner&&['PENDING','APPROVED'].includes(r.status)){const inp=el('input',{type:'number',min:0,step:'0.01',value:(Number(r.basis_pesewas)/100).toFixed(2),ariaLabel:'Final paid sale value in cedis'});inp.style.width='10em';const b=el('button',{type:'button',textContent:'Save final sale value'});b.onclick=()=>pAct(b,async()=>{const n=Math.round(Number(inp.value)*100);if(!Number.isFinite(n)||n<0)throw Error('Enter the paid sale value in cedis');await run('portal.adjustCommission',{id:r.commission_id,basisPesewas:n});await pLoad()});acts.append(inp,b)}
+if(pTable==='Portal_Tickets'&&r.status==='OPEN'&&typeof jApproveControls==='function')acts.append(jApproveControls(r));
 if(pTable==='Portal_Tickets'){const b=el('button',{type:'button',textContent:'View photos'});b.onclick=()=>pAct(b,async()=>{const ps=await run('portal.ticketPhotos',{ticketId:r.ticket_id});const box=$('pphotos');box.replaceChildren(el('h3',{textContent:'Photos for '+r.reference}));if(!ps.length)box.append(el('p',{textContent:'No photos were sent with this report.'}));for(const p of ps)box.append(el('img',{src:'data:'+p.mimeType+';base64,'+p.base64,alt:'Customer photo '+p.uploadedAt}));box.scrollIntoView()});acts.append(b)}
 if(r.phone_e164){acts.append(el('a',{href:'https://wa.me/'+r.phone_e164,target:'_blank',rel:'noopener',textContent:'WhatsApp customer'}))}
 d.append(acts);box.append(d)}}
@@ -309,7 +321,7 @@ $('vfilter').onchange=()=>vSubs().catch(e=>show('vmsg',e.message));
 </script><script>
 // ---- Admin shell: navigation, role-based views, section loaders. Server-side role checks stay authoritative. ----
 const ALL_ROLES=['OWNER','SUPERVISOR','FINANCE','TECHNICIAN','WAREHOUSE'];
-const ICONS={dashboard:'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',customers:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',quotes:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',payments:'M2 6h20v12H2zM2 10h20M6 15h4',suppliers:'M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',portal:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',work:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',stock:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',packages:'M13 2L3 14h9l-1 8 10-12h-9z',staff:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a6 6 0 0 1 12 0v2M19 8v6M22 11h-6',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'};
+const ICONS={jobs:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',dashboard:'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z',customers:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',quotes:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',payments:'M2 6h20v12H2zM2 10h20M6 15h4',suppliers:'M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',portal:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',work:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',stock:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',packages:'M13 2L3 14h9l-1 8 10-12h-9z',staff:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a6 6 0 0 1 12 0v2M19 8v6M22 11h-6',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'};
 // roles mirror the server's requireRole_ lists; hiding a view is convenience only.
 const VIEWS=[
  {id:'dashboard',label:'Dashboard',group:'Overview',roles:ALL_ROLES,load:()=>dLoad()},
@@ -317,6 +329,7 @@ const VIEWS=[
  {id:'quotes',label:'Quotes & orders',group:'Sales',roles:['OWNER'],load:()=>qLoad()},
  {id:'portal',label:'Customer portal',group:'Sales',roles:['OWNER','SUPERVISOR'],load:()=>pLoad(),msg:'pmsg'},
  {id:'payments',label:'Payments',group:'Finance',roles:['OWNER','FINANCE'],load:()=>yLoad(),msg:'ymsg'},
+ {id:'jobs',label:'Field jobs',group:'Operations',roles:['OWNER','SUPERVISOR','TECHNICIAN'],load:()=>jLoad(),msg:'jmsg'},
  {id:'work',label:'Technicians & work orders',group:'Operations',roles:['OWNER','SUPERVISOR','TECHNICIAN'],load:()=>wLoad()},
  {id:'stock',label:'Stock & warehouse',group:'Operations',roles:['OWNER','WAREHOUSE'],load:()=>sLoad()},
  {id:'suppliers',label:'Suppliers & vendors',group:'Operations',roles:['OWNER','SUPERVISOR'],load:()=>vPanelLoad(),msg:'vmsg'},
@@ -362,7 +375,7 @@ function quick(label,view,after){const b=el('button',{type:'button',className:'g
 async function dLoad(){const r=HC.role,k=$('dkpis'),at=$('dattn'),q=$('dquick');k.replaceChildren(el('p',{className:'muted',textContent:'Loading…'}));at.replaceChildren();q.replaceChildren();show('dmsg','');
  $('dhello').textContent='Welcome back'+(HC.email?', '+HC.email.split('@')[0]:'');
  const want=(roles,op,p)=>roles.includes(r)?run(op,p).catch(e=>({__err:e.message})):Promise.resolve(null);
- const [ps,ys,w]=await Promise.all([want(['OWNER','SUPERVISOR'],'portal.summary'),want(['OWNER','FINANCE'],'pay.summary'),['OWNER','SUPERVISOR','TECHNICIAN','WAREHOUSE'].includes(r)?ws(true).catch(e=>({__err:e.message})):null]);
+ const [ps,ys,w,js]=await Promise.all([want(['OWNER','SUPERVISOR'],'portal.summary'),want(['OWNER','FINANCE'],'pay.summary'),['OWNER','SUPERVISOR','TECHNICIAN','WAREHOUSE'].includes(r)?ws(true).catch(e=>({__err:e.message})):null,want(['OWNER','SUPERVISOR','TECHNICIAN'],'wo.summary')]);
  const tiles=[],attn=[],tile=(n,l,view,cls)=>tiles.push([n,l,view,cls]),note=(t,view)=>attn.push([t,view]);
  if(ps&&!ps.__err){tile(ps.newRequests,'New Solar Mall requests','portal',ps.newRequests?'hi':'');tile(ps.openTickets,'Open problem reports'+(ps.emergencyTickets?' ('+ps.emergencyTickets+' emergency)':''),'portal',ps.emergencyTickets?'alert':'');tile(ps.newSystems,'Systems to verify','portal');if(r==='OWNER')tile(ghs(ps.pendingCommissionPesewas),'Referral commission pending','portal');
   if(ps.emergencyTickets)note(ps.emergencyTickets+' emergency problem report(s) need a call now.','portal');if(ps.newRequests)note(ps.newRequests+' new customer request(s) to contact.','portal');badge('portal',ps.newRequests+ps.openTickets)}
@@ -372,11 +385,13 @@ async function dLoad(){const r=HC.role,k=$('dkpis'),at=$('dattn'),q=$('dquick');
   if(r==='OWNER'){tile((w.customers||[]).length,'Customers','customers');tile((w.quotes||[]).length,'Quotations ('+(w.quotes||[]).filter(x=>x.accepted_revision_id).length+' accepted)','quotes');tile((w.tickets||[]).filter(t=>t.status==='OPEN').length,'Open service tickets','work')}
   if(r!=='WAREHOUSE'){tile(open.length,r==='TECHNICIAN'?'My open jobs':'Open work orders','work');badge('work',open.length)}
   const rel=(w.releases||[]).filter(x=>x.status==='AUTHORIZED');if(['OWNER','WAREHOUSE'].includes(r)){tile(rel.length,'Releases awaiting dispatch','stock',rel.length?'hi':'');badge('stock',rel.length);if(rel.length)note(rel.length+' installation release(s) authorised and waiting for stock.','stock')}}
- for(const x of [ps,ys,w])if(x&&x.__err)note('Some figures could not load ('+x.__err+').','dashboard');
+ if(js&&!js.__err&&typeof js.pending==='number'){tile(js.pending+js.inProgress,r==='TECHNICIAN'?'My field jobs open':'Field jobs open ('+js.unassigned+' unassigned)','jobs',js.dueToday?'hi':'');badge('jobs',js.pending+js.inProgress);if(js.dueToday)note(js.dueToday+' field job(s) planned for today.','jobs');
+  if(typeof js.openTicketsToApprove==='number'){if(js.openTicketsToApprove)note(js.openTicketsToApprove+' problem report(s) waiting to be approved as work orders.','portal');if(js.whatsappToSend)note(js.whatsappToSend+' customer WhatsApp message(s) to send.','jobs')}}
+ for(const x of [ps,ys,w,js])if(x&&x.__err)note('Some figures could not load ('+x.__err+').','dashboard');
  k.replaceChildren();for(const [n,l,view,cls] of tiles){const b=el('button',{type:'button',className:'kpi '+(cls||'')});b.append(el('span',{className:'n',textContent:String(n)}),el('span',{className:'l',textContent:l}));b.onclick=()=>go(view);k.append(b)}
  if(!tiles.length)k.append(el('p',{className:'muted',textContent:'Use the menu to open your sections.'}));
  if(!attn.length)at.append(el('li',{className:'muted',textContent:'Nothing urgent. All caught up.'}));for(const [t,view] of attn){const a=el('a',{href:'#',textContent:t});a.onclick=e=>{e.preventDefault();go(view)};at.append(el('li',{},a))}
- const Q=[['OWNER','Add a customer','customers',()=>{$('cnewbox').open=true;$('cname').focus()}],['OWNER','Create a quotation','quotes',()=>{$('qnewbox').open=true}],['OWNER FINANCE','Issue an invoice','payments',()=>{document.querySelector('[data-y=invoices]').click()}],['OWNER SUPERVISOR','Customer requests','portal'],['OWNER WAREHOUSE','Record stock receipt','stock'],['OWNER SUPERVISOR TECHNICIAN','Work orders','work'],['OWNER','Invite staff','staff'],[ALL_ROLES.join(' '),'Price a package','packages']];
+ const Q=[['OWNER','Add a customer','customers',()=>{$('cnewbox').open=true;$('cname').focus()}],['OWNER','Create a quotation','quotes',()=>{$('qnewbox').open=true}],['OWNER FINANCE','Issue an invoice','payments',()=>{document.querySelector('[data-y=invoices]').click()}],['OWNER SUPERVISOR','Customer requests','portal'],['OWNER WAREHOUSE','Record stock receipt','stock'],['OWNER SUPERVISOR TECHNICIAN','Field jobs','jobs'],['OWNER SUPERVISOR TECHNICIAN','Work orders','work'],['OWNER','Invite staff','staff'],[ALL_ROLES.join(' '),'Price a package','packages']];
  for(const [roles,l,view,after] of Q)if(roles.split(' ').includes(r))q.append(quick(l,view,after))}
 // ---- Customers ----
 let cRows=[];
@@ -431,11 +446,11 @@ async function enter(r,email){session=r.session;HC.role=r.role;HC.email=String(e
  $('invite').hidden=r.role!=='OWNER';$('portal').hidden=!['OWNER','SUPERVISOR'].includes(r.role);$('payments').hidden=!['OWNER','FINANCE'].includes(r.role);
  $('whoemail').textContent=HC.email;$('whorole').textContent=r.role;$('avatar').textContent=(HC.email[0]||'?').toUpperCase();show('status',r.role);
  $('estimateCard').hidden=false;document.querySelector('[data-view=packages] .vhead').after($('estimateCard'));
- buildNav();$('signin').hidden=true;$('app').hidden=false;let last='dashboard';try{last=sessionStorage.getItem('hcView')||last}catch(e){}await go(last)}
-function leave(message){session='';HC.role='';HC.email='';HC.ws=null;pRole='';pRows=[];cRows=[];qRows=[];sRows=[];kRows=[];
+ buildNav();$('signin').hidden=true;$('app').hidden=false;let last=r.role==='TECHNICIAN'?'jobs':'dashboard';try{last=sessionStorage.getItem('hcView')||last}catch(e){}await go(last)}
+function leave(message){if(typeof jTechs!=='undefined')jTechs=null;session='';HC.role='';HC.email='';HC.ws=null;pRole='';pRows=[];cRows=[];qRows=[];sRows=[];kRows=[];
  $('portal').hidden=true;$('payments').hidden=true;$('invite').hidden=true;if($('suppliers'))$('suppliers').hidden=true;
- for(const id of ['ysubs','yinvs','yaccts','yset','yview','plist','pphotos','vsubs','vsups','vview','vavail','vruns','ctable','qtable','qview','wtable','stable','srel','ktable','utable','dkpis','dattn','dquick','nav'])if($(id))$(id).replaceChildren();
- for(const id of ['result','issued','ymsg','pmsg','dmsg','cmsg','qmsg','wmsg','smsg','kmsg','umsg','setmsg','psum','ysum'])if($(id))show(id,'');
+ for(const id of ['ysubs','yinvs','yaccts','yset','yview','plist','pphotos','vsubs','vsups','vview','vavail','vruns','ctable','qtable','qview','wtable','stable','srel','ktable','utable','dkpis','dattn','dquick','nav','jlist','jdetail','jnotes'])if($(id))$(id).replaceChildren();
+ for(const id of ['result','issued','ymsg','pmsg','dmsg','cmsg','qmsg','wmsg','smsg','kmsg','umsg','setmsg','psum','ysum','jmsg','jsum'])if($(id))show(id,'');
  document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.view!=='dashboard');$('estimateHome').append($('estimateCard'));
  $('app').hidden=true;$('signin').hidden=false;menu(false);show('status',message||'Signed out')}
 bind('login',async()=>enter(await rpc('nativeLogin',$('email').value,$('key').value),$('email').value),'status');
@@ -449,4 +464,66 @@ bind('pcreate',async()=>{await run('property.create',{customerId:$('pcust').valu
 bind('qcreate',async()=>{if(!$('qprop').value)throw Error('Add a property for this customer first (Customers > Add a property).');const q=await run('quote.create',{customerId:$('qcust').value,propertyId:$('qprop').value,packageId:$('qpkg').value,customerType:$('qtype').value});show('qmsg',q);await qLoad(true)},'qmsg');
 bind('sreceive',async()=>{const n=Number($('sqty').value);if(!Number.isSafeInteger(n)||n<1)throw Error('Enter a whole quantity of 1 or more');show('smsg',await run('stock.receipt',{sku:$('ssku').value.trim(),location:$('sloc').value.trim(),quantity:n,receiptKey:$('skey').value.trim()}));await sLoad(true)},'smsg');
 $('estimateHome').append($('estimateCard'));
-</script></body></html>
+</script>
+<script>
+// ---- Field jobs (Phase 3 work orders, WorkOrders.gs) ----
+let jTab='ACTIVE',jTechs=null;
+const J_CAT={NO_POWER:'No power',BATTERY:'Battery',INVERTER_ALARM:'Inverter alarm',SOLAR_LOW:'Low solar output',BREAKER_TRIPS:'Breaker trips',MAINTENANCE:'Maintenance',UPGRADE:'Upgrade',OTHER:'Other'};
+const J_EVENT={TICKET_RECEIVED:'Report received',WORK_ORDER_ASSIGNED:'Technician assigned',WORK_ORDER_DONE:'Job done'};
+const jMgr=()=>['OWNER','SUPERVISOR'].includes(HC.role);
+async function jAct(b,fn){if(b)b.disabled=true;show('jmsg','');try{await fn()}catch(e){show('jmsg',e.message)}finally{if(b)b.disabled=false}}
+function jBtn(t,fn,cls){const b=el('button',{type:'button',textContent:t});if(cls)b.className=cls;b.onclick=()=>jAct(b,fn);return b}
+async function jTechList(){if(!jTechs)jTechs=await run('wo.technicians');return jTechs}
+function jTechSelect(cur){const s=el('select',{ariaLabel:'Technician'});s.append(el('option',{value:'',textContent:'Choose technician'}));for(const t of jTechs||[])s.append(el('option',{value:t.userId,textContent:t.email,selected:t.userId===cur}));return s}
+const jDate=v=>el('input',{type:'date',value:v||'',ariaLabel:'Planned visit date'});
+// Photos are resized in the browser (longest side 1600 px, JPEG) so a phone photo fits the 2 MB limit.
+function jShrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8).split(',')[1])};img.onerror=()=>rej(Error('That file is not a photo'));img.src=u})}
+async function jLoad(){
+ $('jsub').textContent=jMgr()?'Approve problem reports in Customer portal > Problem reports. Assign, schedule and follow jobs here.':'Your assigned jobs. Start the job when you arrive, log what you did, add photos, then mark it done.';
+ if(jMgr())await jTechList().catch(()=>{jTechs=[]});
+ const [rows,s]=await Promise.all([run('wo.list',{status:jTab}),run('wo.summary')]);
+ $('jsum').textContent=(s.pending||0)+' waiting to start'+(jMgr()?' ('+(s.unassigned||0)+' without a technician)':'')+', '+(s.inProgress||0)+' in progress, '+(s.dueToday||0)+' planned for today, '+(s.doneLast7Days||0)+' done in the last 7 days.'+(jMgr()?' '+(s.openTicketsToApprove||0)+' problem report(s) waiting for approval.':'');
+ badge('jobs',(s.pending||0)+(s.inProgress||0));jRender(rows||[]);
+ $('jnotescard').hidden=!jMgr();if(jMgr())await jNotes()}
+function jRender(rows){const box=$('jlist');box.replaceChildren();if(!rows.length){box.append(el('p',{className:'empty',textContent:jTab==='ACTIVE'?'No open jobs.':'Nothing here yet.'}));return}
+ for(const w of rows){const d=el('div',{className:'prow job'});d.dataset.wo=w.workOrderId;const h=el('h3',{},w.customerName+' · '+w.reference+' ');h.append(el('span',{className:'tag '+w.status,textContent:w.status.replace('_',' ')}),' ',el('span',{className:'tag '+w.priority,textContent:w.priority}));d.append(h);
+  const dl=el('dl'),add=(k,v)=>{if(v!==''&&v!=null)dl.append(el('dt',{textContent:k}),el('dd',{},v))};
+  add('Problem',(J_CAT[w.category]||w.category)+' (report '+w.ticketReference+')');add('Planned visit',w.scheduledDate||'Not fixed yet');add('Location',w.location+(w.gps?' · '+w.gps:''));
+  add('Phone',el('a',{href:'tel:+'+w.phone,textContent:'+'+w.phone}));if(jMgr())add('Technician',w.technicianEmail||'Not assigned');add('Description',w.description);if(w.notes)add('Office notes',w.notes);
+  if(w.completionSummary)add('Work summary',w.completionSummary);if(w.cancelReason)add('Cancelled because',w.cancelReason);add('Photos / log entries',w.photoCount+' / '+w.logCount);d.append(dl);
+  const acts=el('div',{className:'acts'}),extra=el('div');
+  if(w.status==='PENDING'&&(w.technicianId||!jMgr()))acts.append(jBtn('Start job',async()=>{await run('wo.setStatus',{workOrderId:w.workOrderId,status:'IN_PROGRESS'});await jLoad()}));
+  if(w.status==='IN_PROGRESS')acts.append(jBtn('Mark done…',async()=>jDoneForm(w,extra)));
+  if(['PENDING','IN_PROGRESS'].includes(w.status)){acts.append(jBtn('Log work…',async()=>jLogForm(w,extra)));
+   const f=el('input',{type:'file',accept:'image/*',multiple:true,hidden:true});f.setAttribute('capture','environment');f.onchange=()=>jAct(null,async()=>{let n=0;for(const file of [...f.files].slice(0,6)){await run('wo.photo',{workOrderId:w.workOrderId,base64:await jShrink(file)});n++}f.value='';show('jmsg',n+' photo(s) added to '+w.reference+'.');await jLoad()});
+   acts.append(f,jBtn('Add photos',async()=>f.click()))}
+  acts.append(jBtn('Details & photos',async()=>jDetail(w),'ghost'));
+  acts.append(el('a',{href:'https://wa.me/'+w.phone,target:'_blank',rel:'noopener',textContent:'WhatsApp'}),el('a',{href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(w.gps||w.location),target:'_blank',rel:'noopener',textContent:'Map'}));
+  if(jMgr()){const m=el('div',{className:'acts'});
+   if(['PENDING','IN_PROGRESS'].includes(w.status)){const ts=jTechSelect(w.technicianId),dt=jDate(w.scheduledDate);m.append(ts,dt,jBtn('Save assignment',async()=>{if(!ts.value)throw Error('Choose a technician');const r=await run('wo.assign',{workOrderId:w.workOrderId,technicianId:ts.value,scheduledDate:dt.value});show('jmsg',r.changed?'Assigned. The customer and technician have been told.':'No change.');await jLoad()}));
+    const why=el('input',{placeholder:'Reason for cancelling',maxLength:500,ariaLabel:'Reason for cancelling'});m.append(why,jBtn('Cancel job',async()=>{if(!why.value.trim())throw Error('Give a reason for cancelling');await run('wo.setStatus',{workOrderId:w.workOrderId,status:'CANCELLED',reason:why.value.trim()});await jLoad()},'ghost'))}
+   if(w.status==='DONE')m.append(jBtn('Reopen job',async()=>{await run('wo.setStatus',{workOrderId:w.workOrderId,status:'IN_PROGRESS',note:'Reopened'});await jLoad()},'ghost'));
+   d.append(acts,m,extra)}else d.append(acts,extra);
+  box.append(d)}}
+function jDoneForm(w,box){const sum=el('textarea',{rows:3,maxLength:600,placeholder:'What was done, in plain words. This is sent to the customer.'}),note=el('textarea',{rows:2,maxLength:2000,placeholder:'Internal note (optional, not sent)'});
+ box.replaceChildren(el('label',{textContent:'Work summary for the customer'}),sum,el('label',{textContent:'Internal note'}),note,jBtn('Confirm job done',async()=>{if(!sum.value.trim())throw Error('Write a short work summary for the customer');await run('wo.setStatus',{workOrderId:w.workOrderId,status:'DONE',completionSummary:sum.value.trim(),note:note.value.trim()});show('jmsg',w.reference+' marked done. The customer has been told.');await jLoad()}));sum.focus()}
+function jLogForm(w,box){const t=el('textarea',{rows:3,maxLength:2000,placeholder:'What you checked, found or fixed'}),m=el('input',{type:'number',min:0,max:1440,step:1,placeholder:'Minutes (optional)',ariaLabel:'Minutes worked'});
+ box.replaceChildren(el('label',{textContent:'Work log entry'}),t,m,jBtn('Save log entry',async()=>{if(!t.value.trim())throw Error('Write what you did');await run('wo.log',{workOrderId:w.workOrderId,text:t.value.trim(),minutes:m.value===''?'':Number(m.value)});show('jmsg','Saved to '+w.reference+'.');await jLoad()}));t.focus()}
+async function jDetail(w){const [r,ps]=await Promise.all([run('wo.read',{workOrderId:w.workOrderId}),run('wo.photos',{workOrderId:w.workOrderId,includeCustomer:true})]);const box=$('jdetail');box.hidden=false;
+ box.replaceChildren(el('h2',{textContent:r.reference+' · '+r.customerName}));const ol=el('ol',{className:'timeline'});
+ for(const l of r.logs||[])ol.append(el('li',{},el('b',{textContent:when(l.at)+' '}),(l.by?l.by+': ':'')+(l.kind==='STATUS'?(l.from?l.from+' → ':'')+l.to+(l.text?'. '+l.text:''):l.text)+(l.minutes!=null?' ('+l.minutes+' min)':'')));
+ box.append(el('h3',{textContent:'History'}),ol,el('h3',{textContent:'Photos'}));if(!ps.length)box.append(el('p',{className:'muted',textContent:'No photos yet.'}));
+ const g=el('div',{className:'jphotos'});for(const p of ps)g.append(el('figure',{},el('img',{src:'data:'+p.mimeType+';base64,'+p.base64,alt:(p.source==='CUSTOMER'?'Customer photo':'Job photo')+' '+(p.caption||'')}),el('figcaption',{textContent:(p.source==='CUSTOMER'?'Customer: ':'')+(p.caption||when(p.uploadedAt))})));box.append(g);box.scrollIntoView({block:'nearest'})}
+async function jNotes(){const rows=await run('wo.notifications',{status:'PENDING_STAFF'}),box=$('jnotes');box.replaceChildren();
+ if(!rows.length){box.append(el('p',{className:'muted',textContent:'Nothing to send.'}));return}
+ for(const n of rows){const d=el('div',{className:'prow'});d.append(el('h3',{textContent:(J_EVENT[n.event]||n.event)+' · '+n.ticketReference+' · +'+n.recipient}),el('p',{textContent:n.message}));
+  const a=el('div',{className:'acts'});a.append(el('a',{href:n.whatsappUrl,target:'_blank',rel:'noopener',className:'wa',textContent:'Open in WhatsApp'}),jBtn('Mark sent',async()=>{await run('wo.markNotified',{notificationId:n.notificationId});await jNotes()}),jBtn('Skip',async()=>{await run('wo.markNotified',{notificationId:n.notificationId,skip:true});await jNotes()},'ghost'));d.append(a);box.append(d)}}
+// Customer portal > Problem reports: approve an OPEN report as a work order.
+function jApproveControls(r){const wrap=el('span');const b=el('button',{type:'button',textContent:'Approve as work order…'});
+ b.onclick=()=>pAct(b,async()=>{await jTechList();const ts=jTechSelect(''),dt=jDate(''),nt=el('input',{placeholder:'Note for the technician (optional)',maxLength:2000,ariaLabel:'Note for the technician'});
+  const ok=el('button',{type:'button',textContent:'Create work order'});ok.onclick=async()=>{let res=null;await pAct(ok,async()=>{res=await run('wo.approveTicket',{ticketId:r.ticket_id,technicianId:ts.value||undefined,scheduledDate:dt.value,notes:nt.value.trim()});await pLoad()});if(res)$('pmsg').textContent='Work order '+res.reference+' created'+(res.customerNotified?'; the customer and technician have been told.':'. Assign a technician in Field jobs.')};
+  wrap.replaceChildren(ts,dt,nt,ok)});wrap.append(b);return wrap}
+document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{jTab=b.dataset.j;document.querySelectorAll('[data-j]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));$('jdetail').hidden=true;jLoad().catch(e=>show('jmsg',e.message))});
+$('jrefresh').onclick=()=>{jTechs=null;jLoad().catch(e=>show('jmsg',e.message))};
+</script>
+</body></html>
