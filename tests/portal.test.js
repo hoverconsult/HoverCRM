@@ -17,7 +17,7 @@ const ctx={Date,JSON,Math,Number,String,Object,Array,Set,Map,console,
   CacheService:{getScriptCache:()=>({get:k=>cache.get(k),put:(k,v)=>cache.set(k,v)})},
   PropertiesService:{getScriptProperties:()=>({setProperty:(k,v)=>props.set(k,v)})}};
 vm.createContext(ctx);
-for(const f of ['Pricing.gs','Commercial.gs','CustomerPortal.gs'])vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx);
+for(const f of ['Pricing.gs','Commercial.gs','CustomerPortal.gs','RecommendationConfig.gs','Recommendation.gs'])vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx);
 ctx.pricingData_=()=>fixture;
 const call=(operation,payload)=>ctx.portalHandle_({channel:'customer',operation,payload});
 const pkg=fixture.packages[0][0],sku=fixture.catalog[0][0];
@@ -34,6 +34,14 @@ assert.equal(r.success,true);assert.equal(r.data.estimatePesewas,ctx.calculate_(
 // Infeasible packages cannot be ordered as-is, only as a redesign request
 assert.equal(call('portal.order',{...contact,kind:'PACKAGE',packageId:pkg,customerType:'residential',consent:true,feasibility:'FAIL'}).error.code,'CONFLICT');
 assert.equal(call('portal.order',{...contact,kind:'REDESIGN',packageId:pkg,customerType:'residential',consent:true,feasibility:'FAIL'}).success,true);
+// Route 3 recommendation is a public, rate-limited, customer-safe operation
+r=call('portal.recommend',{loadW:3200,hours:7,type:'BS'});assert.equal(r.success,true);assert.equal(r.data.packageId,'HC-3500-8H-BS');assert.equal(r.data.customerPrice,null);
+assert.equal(call('portal.recommend',{loadW:3200,hours:7,type:'Z'}).error.code,'INVALID_INPUT');
+// Engineered (v2) packages: quotation request, no estimate recorded, strict package id
+r=call('portal.order',{...contact,kind:'ENGINEERED',packageId:'HC-3500-8H-BS',customerType:'residential',consent:true,feasibility:'UNVERIFIED'});
+assert.equal(r.success,true);assert.equal(r.data.estimatePesewas,0);
+assert.equal(sheets.get('Portal_Requests').rows.at(-1)[sheets.get('Portal_Requests').rows[0].indexOf('feasibility_status')],'UNVERIFIED');
+assert.equal(call('portal.order',{...contact,kind:'ENGINEERED',packageId:'=HYPERLINK()',customerType:'residential',consent:true}).error.code,'INVALID_INPUT');
 // Components: catalogue price × qty; formula rows and bad quantities rejected
 r=call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:2}],customerType:'residential',consent:true});
 assert.equal(r.data.estimatePesewas,Math.round(fixture.catalog[0][7]*100)*2);

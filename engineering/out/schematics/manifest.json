@@ -1,0 +1,1346 @@
+[
+ {
+  "package_id": "HC-500-4H-B",
+  "file": "schematics/HC-500-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-4H-BS",
+  "file": "schematics/HC-500-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-6H-B",
+  "file": "schematics/HC-500-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-6H-BS",
+  "file": "schematics/HC-500-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-8H-B",
+  "file": "schematics/HC-500-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-8H-BS",
+  "file": "schematics/HC-500-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-10H-B",
+  "file": "schematics/HC-500-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-10H-BS",
+  "file": "schematics/HC-500-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-12H-B",
+  "file": "schematics/HC-500-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-12H-BS",
+  "file": "schematics/HC-500-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-24H-B",
+  "file": "schematics/HC-500-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-500-24H-BS",
+  "file": "schematics/HC-500-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-4H-B",
+  "file": "schematics/HC-800-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-4H-BS",
+  "file": "schematics/HC-800-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-6H-B",
+  "file": "schematics/HC-800-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-6H-BS",
+  "file": "schematics/HC-800-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-8H-B",
+  "file": "schematics/HC-800-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-8H-BS",
+  "file": "schematics/HC-800-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-10H-B",
+  "file": "schematics/HC-800-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-10H-BS",
+  "file": "schematics/HC-800-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-12H-B",
+  "file": "schematics/HC-800-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-12H-BS",
+  "file": "schematics/HC-800-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-24H-B",
+  "file": "schematics/HC-800-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-800-24H-BS",
+  "file": "schematics/HC-800-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-4H-B",
+  "file": "schematics/HC-1000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-4H-BS",
+  "file": "schematics/HC-1000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-6H-B",
+  "file": "schematics/HC-1000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-6H-BS",
+  "file": "schematics/HC-1000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-8H-B",
+  "file": "schematics/HC-1000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-8H-BS",
+  "file": "schematics/HC-1000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-10H-B",
+  "file": "schematics/HC-1000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-10H-BS",
+  "file": "schematics/HC-1000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-12H-B",
+  "file": "schematics/HC-1000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-12H-BS",
+  "file": "schematics/HC-1000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-24H-B",
+  "file": "schematics/HC-1000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1000-24H-BS",
+  "file": "schematics/HC-1000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-4H-B",
+  "file": "schematics/HC-1500-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-4H-BS",
+  "file": "schematics/HC-1500-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-6H-B",
+  "file": "schematics/HC-1500-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-6H-BS",
+  "file": "schematics/HC-1500-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-8H-B",
+  "file": "schematics/HC-1500-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-8H-BS",
+  "file": "schematics/HC-1500-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-10H-B",
+  "file": "schematics/HC-1500-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-10H-BS",
+  "file": "schematics/HC-1500-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-12H-B",
+  "file": "schematics/HC-1500-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-12H-BS",
+  "file": "schematics/HC-1500-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-24H-B",
+  "file": "schematics/HC-1500-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-1500-24H-BS",
+  "file": "schematics/HC-1500-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-4H-B",
+  "file": "schematics/HC-2000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-4H-BS",
+  "file": "schematics/HC-2000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-6H-B",
+  "file": "schematics/HC-2000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-6H-BS",
+  "file": "schematics/HC-2000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-8H-B",
+  "file": "schematics/HC-2000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-8H-BS",
+  "file": "schematics/HC-2000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-10H-B",
+  "file": "schematics/HC-2000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-10H-BS",
+  "file": "schematics/HC-2000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-12H-B",
+  "file": "schematics/HC-2000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-12H-BS",
+  "file": "schematics/HC-2000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2000-24H-B",
+  "file": "schematics/HC-2000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-2000-24H-BS",
+  "file": "schematics/HC-2000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-2500-4H-B",
+  "file": "schematics/HC-2500-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-4H-BS",
+  "file": "schematics/HC-2500-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-6H-B",
+  "file": "schematics/HC-2500-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-6H-BS",
+  "file": "schematics/HC-2500-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-8H-B",
+  "file": "schematics/HC-2500-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-8H-BS",
+  "file": "schematics/HC-2500-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-10H-B",
+  "file": "schematics/HC-2500-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-10H-BS",
+  "file": "schematics/HC-2500-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-12H-B",
+  "file": "schematics/HC-2500-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-12H-BS",
+  "file": "schematics/HC-2500-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-2500-24H-B",
+  "file": "schematics/HC-2500-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-2500-24H-BS",
+  "file": "schematics/HC-2500-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-3000-4H-B",
+  "file": "schematics/HC-3000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-4H-BS",
+  "file": "schematics/HC-3000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-6H-B",
+  "file": "schematics/HC-3000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-6H-BS",
+  "file": "schematics/HC-3000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-8H-B",
+  "file": "schematics/HC-3000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-8H-BS",
+  "file": "schematics/HC-3000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-10H-B",
+  "file": "schematics/HC-3000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-10H-BS",
+  "file": "schematics/HC-3000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-12H-B",
+  "file": "schematics/HC-3000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-12H-BS",
+  "file": "schematics/HC-3000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3000-24H-B",
+  "file": "schematics/HC-3000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-3000-24H-BS",
+  "file": "schematics/HC-3000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-3500-4H-B",
+  "file": "schematics/HC-3500-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-4H-BS",
+  "file": "schematics/HC-3500-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-6H-B",
+  "file": "schematics/HC-3500-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-6H-BS",
+  "file": "schematics/HC-3500-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-8H-B",
+  "file": "schematics/HC-3500-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-8H-BS",
+  "file": "schematics/HC-3500-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-10H-B",
+  "file": "schematics/HC-3500-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-10H-BS",
+  "file": "schematics/HC-3500-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-12H-B",
+  "file": "schematics/HC-3500-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-12H-BS",
+  "file": "schematics/HC-3500-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-3500-24H-B",
+  "file": "schematics/HC-3500-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-3500-24H-BS",
+  "file": "schematics/HC-3500-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-4000-4H-B",
+  "file": "schematics/HC-4000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-4H-BS",
+  "file": "schematics/HC-4000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-6H-B",
+  "file": "schematics/HC-4000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-6H-BS",
+  "file": "schematics/HC-4000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-8H-B",
+  "file": "schematics/HC-4000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-8H-BS",
+  "file": "schematics/HC-4000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-10H-B",
+  "file": "schematics/HC-4000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-10H-BS",
+  "file": "schematics/HC-4000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-4000-12H-B",
+  "file": "schematics/HC-4000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-4000-12H-BS",
+  "file": "schematics/HC-4000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-4000-24H-B",
+  "file": "schematics/HC-4000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-4000-24H-BS",
+  "file": "schematics/HC-4000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-4H-B",
+  "file": "schematics/HC-5000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-4H-BS",
+  "file": "schematics/HC-5000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-6H-B",
+  "file": "schematics/HC-5000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-6H-BS",
+  "file": "schematics/HC-5000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-8H-B",
+  "file": "schematics/HC-5000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-8H-BS",
+  "file": "schematics/HC-5000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-5000-10H-B",
+  "file": "schematics/HC-5000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-10H-BS",
+  "file": "schematics/HC-5000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-12H-B",
+  "file": "schematics/HC-5000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-12H-BS",
+  "file": "schematics/HC-5000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-24H-B",
+  "file": "schematics/HC-5000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-5000-24H-BS",
+  "file": "schematics/HC-5000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-4H-B",
+  "file": "schematics/HC-6000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-6000-4H-BS",
+  "file": "schematics/HC-6000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-6000-6H-B",
+  "file": "schematics/HC-6000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-6000-6H-BS",
+  "file": "schematics/HC-6000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-6000-8H-B",
+  "file": "schematics/HC-6000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-8H-BS",
+  "file": "schematics/HC-6000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-10H-B",
+  "file": "schematics/HC-6000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-10H-BS",
+  "file": "schematics/HC-6000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-12H-B",
+  "file": "schematics/HC-6000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-12H-BS",
+  "file": "schematics/HC-6000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-24H-B",
+  "file": "schematics/HC-6000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-6000-24H-BS",
+  "file": "schematics/HC-6000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-4H-B",
+  "file": "schematics/HC-7000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-7000-4H-BS",
+  "file": "schematics/HC-7000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-7000-6H-B",
+  "file": "schematics/HC-7000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-7000-6H-BS",
+  "file": "schematics/HC-7000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-7000-8H-B",
+  "file": "schematics/HC-7000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-8H-BS",
+  "file": "schematics/HC-7000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-10H-B",
+  "file": "schematics/HC-7000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-10H-BS",
+  "file": "schematics/HC-7000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-12H-B",
+  "file": "schematics/HC-7000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-12H-BS",
+  "file": "schematics/HC-7000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-24H-B",
+  "file": "schematics/HC-7000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-7000-24H-BS",
+  "file": "schematics/HC-7000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-4H-B",
+  "file": "schematics/HC-8000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-8000-4H-BS",
+  "file": "schematics/HC-8000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "UNVERIFIED"
+ },
+ {
+  "package_id": "HC-8000-6H-B",
+  "file": "schematics/HC-8000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-6H-BS",
+  "file": "schematics/HC-8000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-8H-B",
+  "file": "schematics/HC-8000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-8H-BS",
+  "file": "schematics/HC-8000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-10H-B",
+  "file": "schematics/HC-8000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-10H-BS",
+  "file": "schematics/HC-8000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-12H-B",
+  "file": "schematics/HC-8000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-12H-BS",
+  "file": "schematics/HC-8000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-24H-B",
+  "file": "schematics/HC-8000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-8000-24H-BS",
+  "file": "schematics/HC-8000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-4H-B",
+  "file": "schematics/HC-10000-4H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-4H-BS",
+  "file": "schematics/HC-10000-4H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-6H-B",
+  "file": "schematics/HC-10000-6H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-6H-BS",
+  "file": "schematics/HC-10000-6H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-8H-B",
+  "file": "schematics/HC-10000-8H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-8H-BS",
+  "file": "schematics/HC-10000-8H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-10H-B",
+  "file": "schematics/HC-10000-10H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-10H-BS",
+  "file": "schematics/HC-10000-10H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-12H-B",
+  "file": "schematics/HC-10000-12H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-12H-BS",
+  "file": "schematics/HC-10000-12H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-24H-B",
+  "file": "schematics/HC-10000-24H-B.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ },
+ {
+  "package_id": "HC-10000-24H-BS",
+  "file": "schematics/HC-10000-24H-BS.svg",
+  "format": "svg",
+  "source": "parametric",
+  "version": "hc.schematic.v2",
+  "engineering_status": "ENGINEERING_REVIEW_REQUIRED"
+ }
+]

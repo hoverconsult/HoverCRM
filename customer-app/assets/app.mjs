@@ -1,4 +1,4 @@
-import { money, TYPE_LABEL, findPackage, options, estimate, packageAction, cartAdd, cartSet, cartLines, cartTotal, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
+import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
 import { api, apiReady, errorText } from './api.mjs';
 import { renderPay, handlePaystackReturn } from './pay.mjs';
 
@@ -95,6 +95,7 @@ function renderCart() {
       <td><input class="qty" type="number" min="0" max="500" value="${l.qty}" data-qty="${esc(l.sku)}" aria-label="Quantity of ${esc(l.item)}"></td>
       <td class="num">${money(l.amountPesewas)}</td></tr>`).join('')}
     </tbody><tfoot><tr><th scope="row" colspan="2">Estimate</th><td class="num total">${money(total)}</td></tr></tfoot></table>
+    ${voltageWarning(lines) ? `<p class="warnbox" role="note">${esc(voltageWarning(lines))}</p>` : ''}
     <p class="note">Excludes taxes, delivery and installation. We confirm stock and the final price before you pay.</p>
     <form id="cart-form" class="form" novalidate>
       <fieldset class="seg"><legend>Customer</legend>
@@ -122,11 +123,15 @@ function renderFinder() {
       <span class="badge tone-${act.tone}">${act.badge}</span>
       <h2>${pkg.load.toLocaleString('en-GH')} W for ${pkg.hours} hours</h2>
       <p class="spec">${specLine(pkg)}</p>
-      <p class="pick-total">${money(est.total)}<small>estimate incl. installation, excl. tax</small></p>
+      ${priceBlock(est)}
       <a class="btn" href="#/packages/${encodeURIComponent(pkg.id)}?c=${s.cust}">See materials and diagram</a>
     </div>
     <img class="pick-thumb" src="${esc(pkg.schematic)}" alt="Connection diagram preview for ${esc(pkg.id)}" loading="lazy" width="600" height="410">
   </article>`;
+}
+function priceBlock(est) {
+  return est ? `<p class="pick-total">${money(est.total)}<small>estimate incl. installation, excl. tax</small></p>`
+    : `<p class="pick-total quote">Price on quotation<small>${esc(packages.meta?.priceNote || 'Confirmed in your formal quotation.')}</small></p>`;
 }
 function specLine(p) {
   const bits = [`${p.inverterKw} kW inverter`, `${p.batteryKwh} kWh lithium battery`];
@@ -165,17 +170,15 @@ function renderPackage(id, custParam) {
       <div class="verdict tone-${act.tone}">
         <p>${esc(act.summary)}</p>
         ${f.notes.length ? `<ul>${f.notes.map(n => `<li class="lvl-${n.level.toLowerCase()}">${esc(n.text)}</li>`).join('')}</ul>` : ''}
-        ${f.backupHoursAchievable ? `<p class="small">Estimated backup at full load: about ${esc(f.backupHoursAchievable)} hours.</p>` : ''}
+        ${pkg.estBackupHours ? `<p class="small">Estimated backup at full load: about ${esc(pkg.estBackupHours)} hours.${pkg.estDailySolarKwh ? ` Solar output on a typical day: about ${esc(pkg.estDailySolarKwh)} kWh.` : ''}</p>` : ''}
       </div>
       <h2>Material list</h2>
-      <table class="boq"><thead><tr><th scope="col">Item</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Amount</th></tr></thead>
-      ${roles.map(r => `<tbody><tr class="grp"><th scope="rowgroup" colspan="3">${ROLE_NAME[r]}</th></tr>${pkg.lines.filter(l => l.role === r).map(l => `<tr><td>${esc(l.item)}</td><td class="num">${esc(l.qty)}</td><td class="num">${money(l.amountPesewas)}</td></tr>`).join('')}</tbody>`).join('')}
-      <tfoot>
-        <tr><th scope="row" colspan="2">Materials</th><td class="num">${money(est.materials)}</td></tr>
-        <tr><th scope="row" colspan="2">Installation (${cust === 'residential' ? 'home' : 'business'} rate)</th><td class="num">${money(est.installation)}</td></tr>
-        <tr class="sum"><th scope="row" colspan="2">Estimate</th><td class="num total">${money(est.total)}</td></tr>
-      </tfoot></table>
-      <p class="note">Excludes taxes. This is a preliminary estimate; your formal quotation follows a site survey and engineering approval.</p>
+      <table class="boq"><thead><tr><th scope="col">Item</th><th scope="col" class="num">Qty</th></tr></thead>
+      ${roles.map(r => `<tbody><tr class="grp"><th scope="rowgroup" colspan="2">${ROLE_NAME[r]}</th></tr>${pkg.lines.filter(l => l.role === r).map(l => `<tr><td>${esc(l.item)}</td><td class="num">${esc(l.qty)}</td></tr>`).join('')}</tbody>`).join('')}
+      <tfoot><tr class="sum"><th scope="row">${est ? 'Estimate incl. installation' : 'Price'}</th><td class="num total">${est ? money(est.total) : 'On quotation'}</td></tr></tfoot></table>
+      <p class="note">${est ? 'Excludes taxes. Your formal quotation follows a site survey and engineering approval.' : esc(packages.meta?.priceNote || '')}</p>
+      ${pkg.upgrade?.length ? `<h2>Room to grow</h2><ul class="plain">${pkg.upgrade.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
+      ${pkg.installScope?.length ? `<h2>Installation includes</h2><ul class="plain">${pkg.installScope.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
       ${f.protectionToConfirm.length ? `<details class="confirm"><summary>Protection shown in the diagram and confirmed at survey</summary><p>The diagram shows the full recommended protection. These items are sized and priced in your formal quotation:</p><ul>${f.protectionToConfirm.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
       <div class="live" id="live"></div>
     </div>
@@ -187,12 +190,12 @@ function renderPackage(id, custParam) {
   </div>
   <section class="request">
     <h2>${esc(act.label)}</h2>
-    <p>${act.kind === 'REDESIGN' ? 'Send your details and our engineer replies with a corrected design and price for the same load and backup time.' : 'Send your details and we will call to book a site survey. Nothing is charged until you accept a formal quotation.'}</p>
+    <p>${act.kind === 'REDESIGN' ? 'Send your details and our engineer replies with a corrected design and price for the same load and backup time.' : act.kind === 'ENGINEERED' ? 'Send your details and we prepare your quotation and book a site survey. Nothing is charged until you accept it.' : 'Send your details and we will call to book a site survey. Nothing is charged until you accept a formal quotation.'}</p>
     <form id="pkg-form" class="form" novalidate>${contactFields()}<button class="btn" type="submit">${esc(act.label)}</button><div class="result" aria-live="polite"></div></form>
   </section>`;
   $('.zoom-btn', root).onclick = () => { const d = $('#zoom'); $('img', d).src = pkg.schematic; $('img', d).alt = `Connection diagram ${pkg.id}`; d.showModal(); };
-  $('#pkg-form').onsubmit = e => submitRequest(e, act.kind, { pkg, total: est.total, customerType: cust });
-  if (apiReady()) {
+  $('#pkg-form').onsubmit = e => submitRequest(e, act.kind, { pkg, total: est?.total, customerType: cust });
+  if (apiReady() && pkg.installation) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small'; b.textContent = 'Check today\'s price';
     b.onclick = async () => {
       b.disabled = true;
@@ -202,6 +205,28 @@ function renderPackage(id, custParam) {
     $('#live').append(b);
   }
 }
+
+/* ---------- Route 3: recommend from the customer's needs ---------- */
+$('#rec-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, loadW = Math.round(Number(f.loadW.value)), hours = Math.round(Number(f.hours.value)), type = f.type.value, out = $('#rec-result');
+  if (!(loadW >= 100 && loadW <= 50000 && hours >= 1 && hours <= 24)) { out.innerHTML = `<p class="err">Enter a load between 100 and 50,000 W and a backup time of 1 to 24 hours.</p>`; return; }
+  let rec = null;
+  if (apiReady()) { try { rec = await api('portal.recommend', { loadW, hours, type }); } catch { rec = null; } }
+  const pkg = rec?.packageId ? packages.packages.find(p => p.id === rec.packageId) : nearestPackage(packages.packages, loadW, hours, type);
+  if (!rec && !pkg) { out.innerHTML = `<p class="empty">This is larger than our standard packages. <a href="${wa(`Hello Hover Consult. I need about ${loadW} W for ${hours} hours (${TYPE_LABEL[type]}). Please design a system for me.`)}" target="_blank" rel="noopener">Message our engineer</a> and we will design it for you.</p>`; return; }
+  const inv = rec ? rec.inverter.kw : pkg.inverterKw, bat = rec ? rec.battery.nominalKwh : pkg.batteryKwh, pv = rec ? (rec.solar?.kwp || 0) : pkg.pvKwp;
+  const backup = rec ? rec.estBackupHours : pkg.estBackupHours, act = packageAction(rec ? { feasibility: { status: rec.status } } : pkg);
+  const ups = rec ? [rec.upgrade] : pkg.upgrade || [];
+  out.innerHTML = `<article class="pick tone-${act.tone}"><div class="pick-main">
+    <span class="badge tone-${act.tone}">${act.badge}</span>
+    <h2>Recommended: ${esc(inv)} kW inverter, ${esc(bat)} kWh battery${pv ? `, ${esc(pv)} kWp solar` : ''}</h2>
+    <p class="spec">For ${loadW.toLocaleString('en-GH')} W over ${hours} hours. Estimated backup at that load: about ${esc(backup)} hours.</p>
+    ${ups.length ? `<ul class="plain">${ups.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}
+    <p class="small">${esc(packages.meta?.priceNote || '')}</p>
+    ${pkg ? `<a class="btn" href="#/packages/${encodeURIComponent(pkg.id)}">See the closest standard package</a>` : ''}
+  </div></article>`;
+});
 
 /* ---------- Form submission (online first, WhatsApp fallback) ---------- */
 function readForm(form) {

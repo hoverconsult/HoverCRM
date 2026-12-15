@@ -51,7 +51,12 @@
       <a role="listitem" class="tap" href="#/packages">
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="3"/><path d="M15 30c3-10 6-10 9 0s6 10 9 0" /><circle cx="35" cy="13" r="1.6"/></svg>
         <b>Get a package</b>
-        <span>Tell us your load and backup hours. See the price, materials and connection diagram.</span>
+        <span>Engineered 5 kW / 48 V packages. See the materials, connection diagram and room to grow.</span>
+      </a>
+      <a role="listitem" class="tap" href="#/recommend">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="m30 30 10 10M16 21h10M21 16v10"/></svg>
+        <b>Help me choose</b>
+        <span>Tell us what you need to power and for how long. We recommend a system.</span>
       </a>
       <a role="listitem" class="tap" href="#/report">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 6 13 27h10l-3 15 15-22H25z"/></svg>
@@ -78,6 +83,7 @@
     <div class="view-head">
       <h1>Buy solar components</h1>
       <p>Customer prices in Ghana cedis. Prices exclude taxes and installation; we confirm stock and the final price before you pay.</p>
+      <p class="small">The full range is listed, including 24 V equipment for replacements and small systems. Our engineered packages use the 5 kW / 48 V platform.</p>
     </div>
     <div class="filters" id="cat-filters" role="tablist" aria-label="Component category"></div>
     <div id="catalogue" class="catalogue"></div>
@@ -87,7 +93,7 @@
   <section data-view="packages" class="view" hidden>
     <div class="view-head">
       <h1>Get a package</h1>
-      <p>Choose what you need to power and for how long. Each package comes with its material list and connection diagram.</p>
+      <p>Engineered packages on our 5 kW / 48 V platform, designed so you can add batteries and solar later. Each comes with its material list and connection diagram. Not sure? <a href="#/recommend">Let us recommend one</a>.</p>
     </div>
     <form id="finder" class="finder">
       <label>Load you want to power<select id="f-load"></select><small>Add up the watts of what you run at the same time. A fridge is about 150 W, a 1.5 HP AC about 1,200 W.</small></label>
@@ -102,6 +108,24 @@
       </fieldset>
     </form>
     <div id="finder-result" aria-live="polite"></div>
+  </section>
+
+  <!-- Route 3: needs assessment -->
+  <section data-view="recommend" class="view" hidden>
+    <div class="view-head">
+      <h1>Help me choose</h1>
+      <p>Tell us what you need. We size the inverter, batteries and solar with the same engineering rules as our packages.</p>
+    </div>
+    <form id="rec-form" class="finder" novalidate>
+      <label>Load you run at the same time (watts)<input name="loadW" type="number" inputmode="numeric" min="100" max="50000" step="50" value="1500" required><small>A fridge is about 150 W, a TV 100 W, a 1.5 HP AC about 1,200 W.</small></label>
+      <label>Backup time needed (hours)<input name="hours" type="number" inputmode="numeric" min="1" max="24" step="1" value="6" required></label>
+      <fieldset class="seg"><legend>System</legend>
+        <label><input type="radio" name="type" value="B" checked> Backup only</label>
+        <label><input type="radio" name="type" value="BS"> Solar and backup</label>
+      </fieldset>
+      <button class="btn" type="submit">Recommend a system</button>
+    </form>
+    <div id="rec-result" aria-live="polite"></div>
   </section>
 
   <!-- Package detail -->

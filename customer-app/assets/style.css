@@ -266,3 +266,9 @@ ol.track li::before { content: ""; position: absolute; left: 4px; top: 9px; widt
 ol.track li.done { color: inherit; }
 ol.track li.done::before { background: #1e7b4f; border-color: #1e7b4f; }
 ol.track li.now { font-weight: 700; }
+
+/* Engineered packages (v2) */
+.warnbox { background: var(--warn-bg, #FFF6DD); border: 1.5px solid #F5B91B; border-radius: var(--r); padding: 10px 14px; }
+ul.plain { padding-left: 1.1rem; margin: .4rem 0 1rem; }
+ul.plain li { margin: .25rem 0; }
+.pick-total.quote { font-size: 1.3rem; }

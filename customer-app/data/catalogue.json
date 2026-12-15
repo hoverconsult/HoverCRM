@@ -13,168 +13,192 @@
    "item": "1.5kw 24v Hybrid Inverter",
    "unit": "Unit",
    "category": "Inverters",
-   "pricePesewas": 280000
+   "pricePesewas": 280000,
+   "system": "24V"
   },
   {
    "sku": "HC-INV-3K24",
    "item": "3Kw 24V hybrid Inverter",
    "unit": "Unit",
    "category": "Inverters",
-   "pricePesewas": 450000
+   "pricePesewas": 450000,
+   "system": "24V"
   },
   {
    "sku": "HC-INV-5K48",
    "item": "5kW 48V hybrid inverter",
    "unit": "Unit",
    "category": "Inverters",
-   "pricePesewas": 900000
+   "pricePesewas": 900000,
+   "system": "48V"
   },
   {
    "sku": "HC-INV-12K48",
    "item": "12kw 48v hybrid Inverter",
    "unit": "Unit",
    "category": "Inverters",
-   "pricePesewas": 1200000
+   "pricePesewas": 1200000,
+   "system": "48V"
   },
   {
    "sku": "HC-INV-10K48",
    "item": "10Kw 48V Hybrid Inverter",
    "unit": "Unit",
    "category": "Inverters",
-   "pricePesewas": 1500000
+   "pricePesewas": 1500000,
+   "system": "48V"
   },
   {
    "sku": "HC-BAT-512-48",
    "item": "5.12 Kwh 48v LiFePO4 battery",
    "unit": "Unit",
    "category": "Batteries",
-   "pricePesewas": 1200000
+   "pricePesewas": 1200000,
+   "system": "48V"
   },
   {
    "sku": "HC-BAT-720-24",
    "item": "7.2kwh 24V LiFePO4 battery",
    "unit": "Unit",
    "category": "Batteries",
-   "pricePesewas": 1200000
+   "pricePesewas": 1200000,
+   "system": "24V"
   },
   {
    "sku": "HC-BAT-1024-48",
    "item": "10kwh 48v LiFePO4 battery",
    "unit": "Unit",
    "category": "Batteries",
-   "pricePesewas": 2100000
+   "pricePesewas": 2100000,
+   "system": "48V"
   },
   {
    "sku": "HC-BAT-1500-48",
    "item": "15Kwh 48v LiFePO4 battery",
    "unit": "Unit",
    "category": "Batteries",
-   "pricePesewas": 2400000
+   "pricePesewas": 2400000,
+   "system": "48V"
   },
   {
    "sku": "HC-BAT-1440-24",
    "item": "14.4Kwh 24v LiFePO4 battery",
    "unit": "Unit",
    "category": "Batteries",
-   "pricePesewas": 2400000
+   "pricePesewas": 2400000,
+   "system": "24V"
   },
   {
    "sku": "HC-PV-550",
    "item": "550w Solar Panel",
    "unit": "Unit",
    "category": "Solar panels",
-   "pricePesewas": 110000
+   "pricePesewas": 110000,
+   "system": ""
   },
   {
    "sku": "HC-PV-600",
    "item": "600W Solar panel",
    "unit": "Unit",
    "category": "Solar panels",
-   "pricePesewas": 130000
+   "pricePesewas": 130000,
+   "system": ""
   },
   {
    "sku": "HC-PV-630",
    "item": "630W Solar panel",
    "unit": "Unit",
    "category": "Solar panels",
-   "pricePesewas": 150000
+   "pricePesewas": 150000,
+   "system": ""
   },
   {
    "sku": "HC-PV-720",
    "item": "720W Solar Panel",
    "unit": "Unit",
    "category": "Solar panels",
-   "pricePesewas": 160000
+   "pricePesewas": 160000,
+   "system": ""
   },
   {
    "sku": "HC-MNT-FAST",
    "item": "Roof Fasteners",
    "unit": "Lot",
    "category": "Mounting",
-   "pricePesewas": 20000
+   "pricePesewas": 20000,
+   "system": ""
   },
   {
    "sku": "HC-MNT-PRO",
    "item": "PV Mounting Profiles",
    "unit": "Length",
    "category": "Mounting",
-   "pricePesewas": 29000
+   "pricePesewas": 29000,
+   "system": ""
   },
   {
    "sku": "HC-MNT-RAIL",
    "item": "Panel Mounting Rails",
    "unit": "Set",
    "category": "Mounting",
-   "pricePesewas": 36000
+   "pricePesewas": 36000,
+   "system": ""
   },
   {
    "sku": "HC-MNT-CLAMP",
    "item": "Panel Clamps & Lockers",
    "unit": "Lot",
    "category": "Mounting",
-   "pricePesewas": 40000
+   "pricePesewas": 40000,
+   "system": ""
   },
   {
    "sku": "HC-PRO-AC",
    "item": "AC Breaker Board",
    "unit": "Unit",
    "category": "Protection and switchgear",
-   "pricePesewas": 12000
+   "pricePesewas": 12000,
+   "system": ""
   },
   {
    "sku": "HC-EARTH",
    "item": "Earthing System",
    "unit": "Set",
    "category": "Protection and switchgear",
-   "pricePesewas": 50000
+   "pricePesewas": 50000,
+   "system": ""
   },
   {
    "sku": "HC-PRO-DC",
    "item": "DC Combiner Box",
    "unit": "Unit",
    "category": "Protection and switchgear",
-   "pricePesewas": 120000
+   "pricePesewas": 120000,
+   "system": ""
   },
   {
    "sku": "HC-CAB-MC4",
    "item": "MC4 Connectors",
    "unit": "Lot",
    "category": "Cables and accessories",
-   "pricePesewas": 30000
+   "pricePesewas": 30000,
+   "system": ""
   },
   {
    "sku": "HC-CAB-BAT",
    "item": "Battery Cables & Lugs",
    "unit": "Lot",
    "category": "Cables and accessories",
-   "pricePesewas": 60000
+   "pricePesewas": 60000,
+   "system": ""
   },
   {
    "sku": "HC-CAB-PV",
    "item": "DC Solar Cable",
    "unit": "Lot",
    "category": "Cables and accessories",
-   "pricePesewas": 120000
+   "pricePesewas": 120000,
+   "system": ""
   }
  ]
 }
