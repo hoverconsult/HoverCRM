@@ -35,7 +35,7 @@ for(const role of Object.keys(VIS)){const {p,calls}=await open(role);
   await p.click('summary:has-text("Create a quotation")');await p.click('#qcreate');await p.waitForTimeout(60);const qc=calls.find(c=>c[1]==='quote.create');assert.deepEqual(qc[2],{customerId:'c1',propertyId:'p1',packageId:'HC-500-4H-B',customerType:'residential'});
   await p.click('[data-nav=packages]');await p.click('#price');await p.waitForFunction(()=>document.getElementById('estimate').textContent.includes('GH'));assert(await p.isVisible('#ktable td'));
   await p.click('[data-nav=staff]');await p.waitForSelector('#utable td');assert(await p.isVisible('#invite'));
-  await p.click('[data-nav=suppliers]');assert(await p.isVisible('#vplaceholder'));
+  await p.click('[data-nav=suppliers]');assert(await p.isHidden('#vplaceholder'));assert(await p.isVisible('#suppliers'));
   await p.click('[data-nav=settings]');await p.click('#sethealth');await p.waitForFunction(()=>document.getElementById('setmsg').textContent.includes('core-only'));
   // advanced runner still works
   await p.click('summary:has-text("Advanced")');await p.selectOption('#operation','stock.list');await p.click('#execute');await p.waitForFunction(()=>document.getElementById('result').textContent.includes('HC-PV-630'));
