@@ -107,6 +107,7 @@ function portalTicketPhoto_(p){
 function portalRoute_(op,p){
   switch(op){
     case 'portal.config':return {version:PORTAL_VERSION,whatsapp:config_().phone,commissionPct:portalCommissionPct_(),currency:'GHS'};
+    case 'portal.prices':portalLimit_('pp:'+Math.floor(Date.now()/60000),600,120);return ppPublic_();
     case 'portal.recommend':portalLimit_('r:'+Math.floor(Date.now()/60000),300,120);return portalRecommend_(p);
     case 'portal.quote':portalLimit_('q:'+Math.floor(Date.now()/60000),300,120);return previewPricing_(p.packageId,p.customerType);
     case 'portal.order':return portalOrder_(p);

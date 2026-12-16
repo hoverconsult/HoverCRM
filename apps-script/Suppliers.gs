@@ -16,8 +16,8 @@
 //   a supplier stops it immediately.
 // - Stock is CONFIRMED only when an approved stock record is younger than staleDays. Older = STALE; none = UNVERIFIED.
 //   Pending submissions never count as confirmed.
-// - Nothing here writes to the customer catalogue, the pricing workbook or quotations. A supplier price is a
-//   procurement cost and is never used as a selling price.
+// - Nothing here writes to the customer catalogue or quotations. A supplier price is a procurement cost and is never
+//   shown to customers. PackagePrices.gs turns the approved cost into a selling price (cost x (1 + owner markup)).
 // - Auto-apply is off for prices and new products by default; the owner can allow narrow rules in settings.
 const SUP_VERSION='1.0.0';
 const SUP_SCHEMA={
@@ -312,11 +312,13 @@ function supSubmitConfirms_(sup,ids,idem){
 function supDecide_(p,u,approve){
   const ids=Array.isArray(p.submissionIds)?p.submissionIds:[p.submissionId];if(!ids.length||ids.length>100||ids.some(x=>typeof x!=='string'))fail_('INVALID_INPUT');
   const note=approve?textField_(p.note||'',500,false):textField_(p.note,500);
-  return lock_(()=>{const out=[];for(const id of ids){const sub=supOne_('Supplier_Submissions','submission_id',id);if(sub.status!=='PENDING'){out.push({submissionId:id,status:sub.status,changed:false});continue;}
+  const res=lock_(()=>{const out=[];for(const id of ids){const sub=supOne_('Supplier_Submissions','submission_id',id);if(sub.status!=='PENDING'){out.push({submissionId:id,status:sub.status,changed:false});continue;}
     if(approve){const pid=supApplyLocked_(sub,u.user_id,'APPROVED',note);if(p.hoverSku&&ids.length===1)supMapLocked_(pid,p.hoverSku,u);out.push({submissionId:id,status:'APPROVED',productId:pid,changed:true});}
     else{supPatch_('Supplier_Submissions','submission_id',id,{status:'REJECTED',reviewed_by:u.user_id,reviewed_at:supNow_(),review_note:note});out.push({submissionId:id,status:'REJECTED',changed:true});}
     supAudit_(u.user_id,approve?'SUPPLIER_SUBMISSION_APPROVED':'SUPPLIER_SUBMISSION_REJECTED',id,{status:'PENDING'},{status:approve?'APPROVED':'REJECTED',note});}
     return out;});
+  if(approve&&res.some(x=>x.changed)&&typeof ppChanged_==='function')ppChanged_(); // selling prices follow approved costs
+  return res;
 }
 function supMapLocked_(productId,hoverSku,u){
   if(hoverSku!==''&&(typeof hoverSku!=='string'||!/^HC-[A-Z0-9-]{2,30}$/.test(hoverSku)))fail_('INVALID_INPUT');
@@ -340,7 +342,7 @@ function supAvailability_(){
     const v=supProductState_(prod,prices,stock,s),key=prod.hover_sku||'UNMAPPED';(by[key]=by[key]||[]).push(Object.assign({supplierName:sup.name,supplierCode:sup.code},v));
   }
   const skus=cat.map(c=>c.sku).concat(Object.keys(by).filter(k=>!cat.some(c=>c.sku===k)));
-  return {note:'Supplier prices are procurement costs (what we pay). They are never shown to customers or used as selling prices.',staleDays:s.staleDays,
+  return {note:'Supplier prices are procurement costs (what we pay). They are never shown to customers. Selling prices = approved cost × the owner markup (Packages & pricing).',staleDays:s.staleDays,
     items:skus.map(sku=>{const offers=(by[sku]||[]).sort((a,b)=>(a.pricePesewas||Infinity)-(b.pricePesewas||Infinity)),ok=offers.filter(o=>o.available&&o.priceState==='CURRENT');const c=cat.find(x=>x.sku===sku);
       return {hoverSku:sku,item:c?c.item:(sku==='UNMAPPED'?'Not yet matched to a Hover item':''),offers,confirmedSuppliers:ok.length,bestConfirmedPesewas:ok.length?ok[0].pricePesewas:null,bestConfirmedSupplier:ok.length?ok[0].supplierName:''};})};
 }

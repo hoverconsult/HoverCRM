@@ -28,6 +28,12 @@ class Catalogue:
         for r in rd('equipment_specifications.csv'):
             self.specs[(r['sku'], r['field'])] = r
         self.suppliers = rd('supplier_products.csv')
+        # Supplier costs are private (not in the public repo). Overlay them when the private file is present.
+        pc = os.environ.get('HC_SUPPLIER_COSTS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'private', 'supplier_costs.csv')
+        self.has_private_costs = os.path.exists(pc)
+        costs = {r['supplier_product_id']: r['procurement_price_ghs'] for r in csv.DictReader(open(pc))} if self.has_private_costs else {}
+        for s in self.suppliers:
+            s['procurement_price_ghs'] = costs.get(s['supplier_product_id'], '')
         self.owner_prices = {r['sku']: r for r in rd('owner_prices.csv')} if os.path.exists(os.path.join(d, 'owner_prices.csv')) else {}
         R = json.load(open(rules))
         self.P = {k: v['value'] for k, v in R['params'].items()}
@@ -81,7 +87,7 @@ class Catalogue:
                 and r['package_eligibility'] in ('PACKAGE_MINIMUM', 'PACKAGE_CANDIDATE', 'PACKAGE_ELIGIBLE')]
 
     def procurement_candidate(self, sku):
-        c = [s for s in self.suppliers if s['candidate_catalogue_sku'] == sku]
+        c = [s for s in self.suppliers if s['candidate_catalogue_sku'] == sku and s['procurement_price_ghs'] not in ('', None)]
         return c[0] if c else None
 
 

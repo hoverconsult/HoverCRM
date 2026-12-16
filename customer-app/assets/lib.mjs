@@ -43,6 +43,20 @@ export function packageAction(pkg) {
   return { kind: 'REDESIGN', label: 'Request a corrected design', tone: 'fail', badge: 'Needs redesign', summary: 'We do not sell this combination as listed. Our engineer will send you a corrected design for the same load and backup time.' };
 }
 
+// Live selling prices from portal.prices (whole GHS; never costs). Returns new objects; the static files stay the
+// offline fallback. Package prices only appear when the owner has switched them on and every line is priced.
+export function applyLivePrices(catalogue, packages, live) {
+  if (!live || typeof live !== 'object' || live.currency !== 'GHS') return { catalogue, packages };
+  const ghs = v => (Number.isSafeInteger(v) && v > 0 ? v * 100 : null);
+  const items = catalogue.items.map(i => { const p = ghs(live.components?.[i.sku]); return p ? { ...i, pricePesewas: p, live: true } : i; });
+  const pk = live.packagePrices ? live.packages || {} : {};
+  const list = packages.packages.map(p => {
+    const x = pk[p.id], r = ghs(x?.residential), n = ghs(x?.institutional);
+    return r && n ? { ...p, price: { residential: r, institutional: n }, live: true } : p;
+  });
+  return { catalogue: { ...catalogue, items }, packages: { ...packages, packages: list } };
+}
+
 // Cart: [{sku, qty}] kept small and validated against the catalogue.
 export function cartAdd(cart, sku, qty = 1) {
   const next = cart.map(l => ({ ...l }));
