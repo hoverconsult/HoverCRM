@@ -120,7 +120,7 @@ export async function readXlsx(buf, preferred = 'Items') {
       else if (t === 'inlineStr') val = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xmlText(x[1])).join('');
       else if (t === 'str' || t === 'e') val = v == null ? '' : xmlText(v);
       else if (t === 'b') val = v === '1';
-      else val = v == null ? '' : Number(v);
+      else val = v == null || v === '' ? '' : Number(v); // a formula never calculated has an empty <v>
       row[ref ? colIndex(ref) : row.length] = val;
     }
     rows.push(Array.from(row, x => (x === undefined ? '' : x)));
@@ -129,6 +129,7 @@ export async function readXlsx(buf, preferred = 'Items') {
 }
 
 /* ---------- bulk rows -> server items ---------- */
+const SUPPLIER_FIELDS = ['supplierSku', 'price', 'stockStatus', 'stockQty', 'brand', 'model', 'moq', 'warrantyMonths', 'replenishOn', 'notes'];
 // Header row is matched by name (any order). Rows whose "Your item code" matches a product you already
 // have become updates of that product; other rows are new products.
 export function rowsToItems(rows, { products = [], catalogue = [] } = {}) {
@@ -138,9 +139,20 @@ export function rowsToItems(rows, { products = [], catalogue = [] } = {}) {
   if (idx.price === undefined && idx.stockStatus === undefined) return { items: [], errors: [{ row: 1, message: 'Header row not recognised. Use the Hover Consult template (first row must be the column names).' }] };
   const bySku = new Map(products.filter(p => p.status !== 'DISCONTINUED' && p.supplierSku).map(p => [String(p.supplierSku).toLowerCase(), p]));
   const skus = new Set(catalogue.map(c => c.sku)), seen = new Set(), items = [], errors = [];
+  // A line without "Your item code" (typical for the pre-listed price book) updates the product it was
+  // created from on an earlier upload: same Hover code, else same item name. Only when exactly one matches.
+  const active = products.filter(p => p.status !== 'DISCONTINUED'), one = list => (list.length === 1 ? list[0] : null);
+  const matchNoCode = (hs, name) => {
+    const h = String(hs ?? '').trim().toUpperCase(), n = norm(name);
+    return (h && one(active.filter(p => String(p.hoverSku || '').toUpperCase() === h))) || (n && one(active.filter(p => norm(p.name) === n))) || null;
+  };
   rows.slice(1).forEach((r, n) => {
     const line = n + 2, get = k => (idx[k] === undefined ? '' : (typeof r[idx[k]] === 'string' ? r[idx[k]].trim() : r[idx[k]] ?? ''));
-    const problems = [], sku = String(get('supplierSku')), existing = sku ? bySku.get(sku.toLowerCase()) : null;
+    // Price book lines arrive pre-filled by Hover (name, category, specs, Hover code) and may carry the
+    // supplier's default lead time and validity. A line with none of the supplier's own fields is one they
+    // do not stock: skip it instead of reporting it.
+    if (SUPPLIER_FIELDS.every(k => String(get(k)).trim() === '')) return;
+    const problems = [], sku = String(get('supplierSku')), existing = sku ? bySku.get(sku.toLowerCase()) : matchNoCode(get('hoverSku'), get('name'));
     if (sku) { if (seen.has(sku.toLowerCase())) problems.push('item code appears twice in the file'); seen.add(sku.toLowerCase()); }
     const it = existing ? { productId: existing.productId, supplierSku: sku } : { supplierSku: sku, name: String(get('name')), category: pickCategory(get('category')), unit: String(get('unit') || 'Unit'), brand: String(get('brand')), model: String(get('model')), specs: String(get('specs')) };
     if (!existing) { if (!it.name) problems.push('item name is missing'); if (!it.category) problems.push('category not recognised (use: ' + CATEGORIES.map(c => CATEGORY_LABEL[c]).join(', ') + ')'); }

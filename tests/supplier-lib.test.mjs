@@ -42,4 +42,25 @@ await t('Unknown header row and duplicate codes are reported', () => {
   const h = TEMPLATE_COLUMNS.map(c => c[1]), row = ['X1', 'Thing', 'Cable', '', '', '', 'm', '10', '', 'In stock', '5'];
   const r = rowsToItems([h, row, row]); assert.equal(r.items.length, 1); assert.match(r.errors[0].message, /appears twice/);
 });
+await t('Price book: blank pre-listed lines skipped, filled lines load, re-upload updates instead of duplicating', async () => {
+  const catalogue = JSON.parse(readFileSync('customer-app/data/catalogue.json', 'utf8')).items.map(i => ({ sku: i.sku }));
+  const blank = await readXlsx(buf('customer-app/templates/Hover_Supplier_Price_Book_Template.xlsx'));
+  assert.ok(blank.length > 30); assert.deepEqual(rowsToItems(blank, { catalogue }), { items: [], errors: [] });
+  const sheets = ['Instructions', 'Supplier details', 'Summary'];
+  for (const s of sheets) assert.ok((await readXlsx(buf('customer-app/templates/Hover_Supplier_Price_Book_Template.xlsx'), s)).length > 3, s);
+  const rows = await readXlsx(buf('tests/fixtures/supplier-pricebook-filled.xlsx'));
+  const first = rowsToItems(rows, { catalogue });
+  assert.equal(first.errors.length, 0); assert.equal(first.items.length, 4); assert.ok(first.items.every(i => !i._update));
+  const [bat, inv, ats, extra] = first.items.map(stripMeta);
+  assert.deepEqual(inv, { supplierSku: '', name: '5kW 48V hybrid inverter', category: 'INVERTER', unit: 'Unit', brand: '', model: '', specs: '48V hybrid inverter, 5kW rated AC output, PV input at least 6,200W', pricePesewas: 100000, stockStatus: 'IN_STOCK', stockQty: 10, leadDays: 3, priceValidUntil: '2027-03-31', hoverSku: 'HC-INV-5K48' });
+  assert.equal(bat.pricePesewas, 200050); assert.equal(bat.brand, 'TestBrand');
+  assert.equal(ats.stockStatus, 'OUT_OF_STOCK'); assert.equal(ats.hoverSku, undefined); assert.equal(extra.name, '560W solar panel'); assert.equal(extra.leadDays, undefined);
+  // second upload: products created from the first one, one mapped to a Hover code, one only by name
+  const products = [{ productId: 'p-inv', supplierSku: '', hoverSku: 'HC-INV-5K48', name: 'Inverter (renamed)', status: 'ACTIVE' },
+    { productId: 'p-ats', supplierSku: '', hoverSku: '', name: 'Automatic changeover / ATS', status: 'ACTIVE' },
+    { productId: 'p-a', supplierSku: '', hoverSku: 'HC-BAT-1500-48', name: 'A', status: 'ACTIVE' }, { productId: 'p-b', supplierSku: '', hoverSku: 'HC-BAT-1500-48', name: 'B', status: 'ACTIVE' }];
+  const again = rowsToItems(rows, { products, catalogue });
+  assert.equal(again.errors.length, 0);
+  assert.deepEqual(again.items.map(i => [i._update, i.productId || null]), [[false, null], [true, 'p-inv'], [true, 'p-ats'], [false, null]]); // two battery matches: ambiguous, stays new
+});
 console.log(out.map(n => 'PASS: ' + n).join('\n'));
