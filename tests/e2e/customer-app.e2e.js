@@ -19,9 +19,10 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await p.goto(BASE+'#/cart');await p.waitForSelector('#cart-form');
   await p.click('#cart-form button[type=submit]');assert.match(await p.textContent('#cart-form .result'),/highlighted/);
   await p.fill('#cart-form [name=name]','Ama Mensah');await p.fill('#cart-form [name=phone]','024 435 8113');await p.fill('#cart-form [name=location]','Dawhenya');await p.check('#cart-form [name=consent]');
-  await p.click('#cart-form button[type=submit]');await p.waitForSelector('#cart-form .result.ok');
+  await p.click('#cart-form button[type=submit]');await p.waitForSelector('#cart .sent');
   let o=calls.find(c=>c.operation==='portal.order');assert.equal(o.channel,'customer');assert.equal(o.payload.kind,'COMPONENTS');assert.equal(o.payload.items.length,2);assert.equal(o.payload.referralCode,'HCFRIEND');
-  assert.match(await p.textContent('#cart-form .result'),/HC-R-261213-ABCDE/);assert.equal(await p.isHidden('#cart-count'),true,'cart cleared');
+  assert.match(await p.textContent('#cart .sent'),/HC-R-261213-ABCDE/);assert.equal(await p.locator('#cart .boq tbody tr').count(),2,'order summary stays visible');assert.match(await p.textContent('#cart'),/payment link/);assert.equal(await p.isHidden('#cart-count'),true,'cart cleared');
+  await p.goto(BASE+'#/components');await p.goto(BASE+'#/cart');assert.match(await p.textContent('#cart .recent'),/HC-R-261213-ABCDE/,'reference kept on this device');
   // Engineered package (Route 2): materials beside customer diagram, no unapproved price, quotation request
   await p.goto(BASE+'#/packages/HC-2000-4H-BS');await p.waitForSelector('#pkg-form');
   assert.equal(await p.locator('.schematic img').getAttribute('src'),'schematics/v2/HC-2000-4H-BS.svg');
