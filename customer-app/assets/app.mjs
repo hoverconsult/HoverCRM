@@ -96,7 +96,7 @@ function renderCart() {
       <td class="num">${money(l.amountPesewas)}</td></tr>`).join('')}
     </tbody><tfoot><tr><th scope="row" colspan="2">Estimate</th><td class="num total">${money(total)}</td></tr></tfoot></table>
     ${voltageWarning(lines) ? `<p class="warnbox" role="note">${esc(voltageWarning(lines))}</p>` : ''}
-    <p class="note">Excludes taxes, delivery and installation. We confirm stock and the final price before you pay.</p>
+    <p class="note">Excludes taxes, delivery and installation; we quote any of these separately.</p>
     ${NEXT_STEPS}
     <form id="cart-form" class="form" novalidate>
       <fieldset class="seg"><legend>Customer</legend>
@@ -113,8 +113,8 @@ function renderCart() {
 
 const NEXT_STEPS = `<ol class="steps" aria-label="How ordering works">
   <li><b>Send your request.</b> You get a reference number straight away.</li>
-  <li><b>We confirm.</b> Our team checks stock and the final price, then calls or messages you.</li>
-  <li><b>Pay securely.</b> We send you a payment link for your order. Pay online with Paystack, Mobile Money or bank transfer, and get a receipt.</li></ol>`;
+  <li><b>We confirm.</b> Our team checks stock and delivery, then calls or messages you.</li>
+  <li><b>Pay securely.</b> Pay straight away with Paystack, or use the payment link we send you. Mobile Money and bank transfer also work, and you get a receipt.</li></ol>`;
 // Requests sent from this device, so the customer can find their reference again.
 function rememberOrder(o) { store.set('orders', [o, ...store.get('orders', [])].slice(0, 10)); }
 function orderSummary(o) {
@@ -126,18 +126,45 @@ function recentOrders() {
   const list = store.get('orders', []);
   if (!list.length) return '';
   return `<h2 class="recent-h">Your recent requests</h2><ul class="recent">${list.map(o => `<li><b>${esc(o.reference || 'Sent on WhatsApp')}</b>
-    <span>${esc(new Date(o.at).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${o.lines.length} item${o.lines.length === 1 ? '' : 's'} · ${money(o.total)}</span></li>`).join('')}</ul>
-    <p class="note">Keep your reference number. We send your payment link once stock and price are confirmed.</p>`;
+    <span>${esc(new Date(o.at).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' }))} · ${o.lines.length} item${o.lines.length === 1 ? '' : 's'} · ${money(o.total)}${o.pay ? ` · <a href="#/pay/${esc(o.pay.token)}">Pay or see status</a>` : ''}</span></li>`).join('')}</ul>
+    <p class="note">Keep your reference number. It is on any payment receipt we send you.</p>`;
 }
-function renderOrderSent(o, waHref, phone) {
+function payBlock(o, email) {
+  if (!o.pay) return '';
+  return `<form class="paynow" id="paynow" novalidate>
+    <h2>Pay now</h2>
+    <p>Pay <b>${money(o.total)}</b> for order ${esc(o.reference)} securely with Paystack (card or Mobile Money). We will call you to confirm stock and delivery.</p>
+    <label>Email for your Paystack receipt<input name="email" type="email" autocomplete="email" maxlength="254" required value="${esc(email || '')}"></label>
+    <button class="btn pay" type="submit">Pay ${money(o.total)} with Paystack</button>
+    <p class="small">Prefer bank transfer or MoMo to our account? <a href="#/pay/${esc(o.pay.token)}">See other ways to pay</a>.</p>
+    <div class="result" aria-live="polite"></div></form>`;
+}
+async function startPaystack(e, o) {
+  e.preventDefault();
+  const form = e.target, email = String(new FormData(form).get('email') || '').trim(), btn = $('button[type="submit"]', form);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('[name="email"]', form).setAttribute('aria-invalid', 'true'); return showResult(form, 'Enter your email. Paystack sends your receipt there.', false); }
+  btn.disabled = true; showResult(form, 'Opening Paystack…', true);
+  try {
+    form.dataset.idem ||= (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    const r = await api('pay.paystackStart', { token: o.pay.token, amountPesewas: o.total, email, idempotencyKey: form.dataset.idem }, 'pay');
+    if (r.mode === 'API' && /^https:\/\/checkout\.paystack\.com\//.test(r.authorizationUrl || '')) {
+      sessionStorage.setItem('hc:payToken', o.pay.token); location.href = r.authorizationUrl; return;
+    }
+  } catch {}
+  // Direct checkout is not switched on (or failed): the payment page shows the amount and every way to pay.
+  location.hash = '#/pay/' + o.pay.token;
+}
+function renderOrderSent(o, waHref, phone, email) {
   $('#cart').innerHTML = `<div class="sent" role="status">
     <h2>Request sent</h2>
     <p>Your reference is <b class="ref">${esc(o.reference)}</b>. We will contact you on ${esc(phone)}.</p></div>
     ${orderSummary(o)}
+    ${payBlock(o, email)}
     <h2 class="recent-h">What happens next</h2>${NEXT_STEPS}
-    <div class="actions"><a class="btn" href="${waHref}" target="_blank" rel="noopener">Also message us on WhatsApp</a>
+    <div class="actions"><a class="btn ghost" href="${waHref}" target="_blank" rel="noopener">Also message us on WhatsApp</a>
     <a class="btn ghost" href="#/components">Continue shopping</a></div>`;
   $('#cart').oninput = $('#cart').onchange = null;
+  const pf = $('#paynow'); if (pf) pf.onsubmit = e => startPaystack(e, o);
   $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 
@@ -290,8 +317,9 @@ async function submitRequest(e, kind, ctx) {
     const res = await api('portal.order', payload);
     const msg = requestMessage(kind, { ...ctx, contact, total: res.estimatePesewas, reference: res.reference, referralCode });
     if (kind === 'COMPONENTS') {
-      const order = { reference: res.reference, at: Date.now(), lines: ctx.lines.map(l => ({ item: l.item, qty: l.qty, amountPesewas: l.amountPesewas })), total: res.estimatePesewas ?? ctx.total };
-      rememberOrder(order); cart = []; saveCart(); renderOrderSent(order, wa(msg), d.phone); return;
+      const order = { reference: res.reference, at: Date.now(), lines: ctx.lines.map(l => ({ item: l.item, qty: l.qty, amountPesewas: l.amountPesewas })), total: res.estimatePesewas ?? ctx.total,
+        pay: res.pay && /^[-_a-zA-Z0-9]{43}$/.test(res.pay.token || '') ? { token: res.pay.token, invoiceNo: res.pay.invoiceNo || '' } : null };
+      rememberOrder(order); cart = []; saveCart(); renderOrderSent(order, wa(msg), d.phone, d.email); return;
     }
     showResult(form, `<p><b>Request sent.</b> Your reference is <b>${esc(res.reference)}</b>. We will contact you on ${esc(d.phone)}.</p><a class="btn ghost small" href="${wa(msg)}" target="_blank" rel="noopener">Also message us on WhatsApp</a>`, true);
     form.reset(); $$('input,select,textarea,button', form).forEach(x => (x.disabled = true));
