@@ -1,0 +1,31 @@
+/* Privacy and cookie policy pages for hoverconsult.com (built by tools/vercel-build.mjs into /privacy/ and /cookies/). */
+:root { --navy: #06182b; --navy-2: #0b2944; --gold: #f7ad13; --ink: #102131; --muted: #5f6d79; --line: #d9dfdf; --paper: #f8f7f3; --blue: #087fca; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: var(--blue); }
+.lg-head { background: var(--navy); color: #fff; border-bottom: 3px solid var(--gold); }
+.lg-head .in { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lg-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 800; letter-spacing: .04em; }
+.lg-brand img { width: 44px; height: 44px; }
+.lg-brand small { display: block; font-weight: 500; letter-spacing: 0; color: #b9c6d3; font-size: .78rem; }
+.lg-nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.lg-nav a { color: #fff; text-decoration: none; font-weight: 600; }
+.lg-nav a[aria-current] { color: var(--gold); }
+.lg-hero { background: linear-gradient(160deg, var(--navy), var(--navy-2)); color: #fff; }
+.lg-hero .in { max-width: 860px; margin: 0 auto; padding: 46px 20px 40px; }
+.lg-hero h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.1; }
+.lg-hero p { margin: 0; color: #c9d5e1; }
+main { max-width: 860px; margin: 0 auto; padding: 30px 20px 60px; }
+main h2 { font-size: 1.35rem; margin: 2.1em 0 .4em; color: var(--navy); }
+main h3 { font-size: 1.08rem; margin: 1.4em 0 .3em; color: var(--navy); }
+main ul { padding-left: 1.2em; }
+main li { margin: .25em 0; }
+.box { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 14px 18px; margin: 18px 0; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .95rem; margin: 12px 0 18px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line); }
+thead th { background: var(--navy); color: #fff; border-top: 0; }
+code { font-size: .88em; background: #eef1f4; padding: 1px 5px; border-radius: 4px; }
+.table-wrap { overflow-x: auto; }
+.lg-foot { background: var(--navy); color: #b9c6d3; font-size: .92rem; }
+.lg-foot .in { max-width: 1100px; margin: 0 auto; padding: 22px 20px; display: flex; gap: 18px; justify-content: space-between; flex-wrap: wrap; }
+.lg-foot a { color: #fff; }

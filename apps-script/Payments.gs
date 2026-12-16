@@ -154,7 +154,8 @@ function payView_(p){
   const {inv}=payContext_(p.token),s=paySettings_(),allocs=payRows_('Pay_Allocations'),t=payTotals_(inv,allocs),receipts=payRows_('Pay_Receipts').filter(r=>r.invoice_id===inv.invoice_id);
   const history=payRows_('Pay_Submissions').filter(x=>x.invoice_id===inv.invoice_id&&x.status!=='SUBMITTED').sort((a,b)=>String(b.submitted_at).localeCompare(String(a.submitted_at))).map(x=>{const r=receipts.find(r=>r.submission_id===x.submission_id);return {reference:x.reference,channel:x.channel,amountPesewas:Number(x.status==='VERIFIED'?x.verified_pesewas:x.amount_pesewas),submittedAt:x.submitted_at,status:x.status,statusText:PAY_STATUS_TEXT[x.status],note:x.status==='UNDER_REVIEW'&&String(x.review_note||'').indexOf('Customer: ')===0?String(x.review_note).slice(10):'',receiptNo:r?r.receipt_no:''};});
   const accounts=payActiveAccounts_();
-  return Object.assign({customerName:inv.customer_name,invoiceNo:inv.invoice_no,description:inv.description,currency:'GHS',terms:inv.terms_text,dueAt:inv.due_at,
+  let items=[];if(inv.source_type==='PORTAL_REQUEST'&&typeof portalOrderItems_==='function'){try{items=portalOrderItems_(inv.source_ref);}catch(e){items=[];}}
+  return Object.assign({customerName:inv.customer_name,invoiceNo:inv.invoice_no,orderRef:inv.source_type==='PORTAL_REQUEST'?inv.source_ref:'',items,emailOnFile:!!inv.customer_email,description:inv.description,currency:'GHS',terms:inv.terms_text,dueAt:inv.due_at,
     methods:{paystack:{available:!!s.paystackPageUrl,mode:payApiReady_(s)?'API':'PAGE',pageUrl:s.paystackPageUrl},bank:accounts.filter(a=>a.kind==='BANK'),momo:accounts.filter(a=>a.kind==='MOMO')},
     history,support:{whatsapp:s.whatsapp,phone:s.supportPhone,website:s.website},evidenceMaxBytes:s.evidenceMaxBytes},t);
 }

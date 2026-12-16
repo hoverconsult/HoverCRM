@@ -48,13 +48,38 @@ export function packageAction(pkg) {
 export function applyLivePrices(catalogue, packages, live) {
   if (!live || typeof live !== 'object' || live.currency !== 'GHS') return { catalogue, packages };
   const ghs = v => (Number.isSafeInteger(v) && v > 0 ? v * 100 : null);
-  const items = catalogue.items.map(i => { const p = ghs(live.components?.[i.sku]); return p ? { ...i, pricePesewas: p, live: true } : i; });
+  const stock = live.stock && typeof live.stock === 'object' ? live.stock : {};
+  const items = catalogue.items.map(i => {
+    const p = ghs(live.components?.[i.sku]), st = stock[i.sku];
+    let out = p ? { ...i, pricePesewas: p, live: true } : i;
+    if (st && STOCK_STATES.includes(st.status)) out = { ...out, stockStatus: st.status, leadDays: Number.isInteger(st.leadDays) && st.leadDays >= 0 ? st.leadDays : undefined };
+    return out;
+  });
   const pk = live.packagePrices ? live.packages || {} : {};
   const list = packages.packages.map(p => {
     const x = pk[p.id], r = ghs(x?.residential), n = ghs(x?.institutional);
     return r && n ? { ...p, price: { residential: r, institutional: n }, live: true } : p;
   });
   return { catalogue: { ...catalogue, items }, packages: { ...packages, packages: list } };
+}
+
+// Stock: live supplier stock (portal.prices .stock) or, offline, stockStatus / stockQty in catalogue.json.
+// No information means "ask us" and never blocks a purchase; only OUT_OF_STOCK (or 0 units) does.
+export const STOCK_STATES = ['IN_STOCK', 'LOW_STOCK', 'ON_ORDER', 'OUT_OF_STOCK'];
+export function stockOf(item) {
+  if (!item) return '';
+  if (STOCK_STATES.includes(item.stockStatus)) return item.stockStatus;
+  if (item.stockQty === 0) return 'OUT_OF_STOCK';
+  return '';
+}
+export const canBuy = item => stockOf(item) !== 'OUT_OF_STOCK';
+export function stockLabel(item) {
+  const s = stockOf(item);
+  if (s === 'OUT_OF_STOCK') return 'Out of stock';
+  if (s === 'LOW_STOCK') return 'Low stock';
+  if (s === 'IN_STOCK') return 'In stock';
+  if (s === 'ON_ORDER') return item.leadDays ? `On order · about ${item.leadDays} day${item.leadDays === 1 ? '' : 's'}` : 'On order';
+  return '';
 }
 
 // Cart: [{sku, qty}] kept small and validated against the catalogue.
@@ -72,7 +97,7 @@ export function cartLines(cart, items) {
   const bySku = new Map(items.map(i => [i.sku, i]));
   return cart.filter(l => bySku.has(l.sku)).map(l => {
     const i = bySku.get(l.sku);
-    return { ...i, qty: l.qty, amountPesewas: i.pricePesewas * l.qty };
+    return { ...i, qty: l.qty, amountPesewas: i.pricePesewas * l.qty, outOfStock: !canBuy(i) };
   });
 }
 export const cartTotal = lines => lines.reduce((s, l) => s + l.amountPesewas, 0);

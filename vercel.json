@@ -25,6 +25,26 @@
       "source": "/solarmallgh",
       "destination": "/solarmallgh/",
       "permanent": true
+    },
+    {
+      "source": "/shop.html",
+      "destination": "/solarmallgh/products",
+      "permanent": false
+    },
+    {
+      "source": "/shop",
+      "destination": "/solarmallgh/products",
+      "permanent": false
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/cookie-policy",
+      "destination": "/cookies/",
+      "permanent": true
     }
   ],
   "rewrites": [

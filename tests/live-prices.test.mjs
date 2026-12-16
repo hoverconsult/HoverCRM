@@ -21,3 +21,17 @@ r = applyLivePrices(catalogue, packages, { ...live, packagePrices: true });
 assert.deepEqual(estimate(r.packages.packages[0], 'institutional'), { total: 3100000 });
 assert.equal(estimate(r.packages.packages[1], 'residential'), null); // no live price for this one
 console.log('live prices (Solar Mall): OK');
+
+// Stock flags: live supplier stock, static fallback, and unknown stock never blocks a purchase.
+{
+  const { stockOf, canBuy, stockLabel } = await import('../customer-app/assets/lib.mjs');
+  const s = applyLivePrices(catalogue, packages, { currency: 'GHS', components: {}, stock: { 'HC-INV-5K48': { status: 'OUT_OF_STOCK' }, 'HC-PV-600': { status: 'ON_ORDER', leadDays: 5 }, 'HC-X': { status: 'BOGUS' } } });
+  assert.equal(stockOf(s.catalogue.items[0]), 'OUT_OF_STOCK'); assert.equal(canBuy(s.catalogue.items[0]), false);
+  assert.equal(stockLabel(s.catalogue.items[1]), 'On order · about 5 days'); assert.equal(canBuy(s.catalogue.items[1]), true);
+  assert.equal(stockOf(catalogue.items[0]), ''); assert.equal(canBuy(catalogue.items[0]), true); // input not mutated; unknown = buyable
+  assert.equal(canBuy({ sku: 'A', stockQty: 0 }), false); assert.equal(canBuy({ sku: 'A', stockQty: 3 }), true); // static file fallback
+  assert.equal(stockOf(applyLivePrices(catalogue, packages, { currency: 'GHS', stock: { 'HC-INV-5K48': { status: 'BOGUS' } } }).catalogue.items[0]), '');
+  const lines = cartLines([{ sku: 'HC-INV-5K48', qty: 1 }, { sku: 'HC-PV-600', qty: 2 }], s.catalogue.items);
+  assert.deepEqual(lines.map(l => l.outOfStock), [true, false]);
+  console.log('stock flags (Solar Mall): OK');
+}

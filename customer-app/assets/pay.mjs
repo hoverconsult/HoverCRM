@@ -71,55 +71,75 @@ function evidenceForm(kind, accounts, d) {
   </form>`;
 }
 
-function paystackPanel(d) {
-  const ps = d.methods.paystack;
-  if (!ps.available) return '<p class="note">Online payment is not available right now.</p>';
-  const amount = `<label>Amount to pay (GHS)<input name="amount" inputmode="decimal" required value="${(Math.max(0, d.balancePesewas) / 100).toFixed(2)}"></label>`;
-  if (ps.mode === 'API') return `<form class="form pay-online" novalidate><p>Pay by card or mobile money through Paystack. Your balance updates after Paystack confirms the payment to us.</p>${amount}
-    <label>Email for your Paystack receipt<input name="email" type="email" autocomplete="email" required></label>
-    <button class="btn" type="submit">Continue to Paystack</button><div class="result" aria-live="polite"></div></form>`;
-  return `<ol class="steps">
-      <li>Copy your invoice number: <b>${esc(d.invoiceNo)}</b> <button type="button" class="copy" data-copy="${esc(d.invoiceNo)}">Copy</button></li>
-      <li>Open the Hover Consult Paystack page, enter the amount you are paying, and paste <b>${esc(d.invoiceNo)}</b> in the <i>Quotation / Invoice / Order Reference</i> box.</li>
-      <li>After paying, Paystack emails you a receipt with a reference. Enter it below so we can match your payment.</li></ol>
-    <p><a class="btn" href="${esc(ps.pageUrl)}" target="_blank" rel="noopener">Open Paystack payment page</a></p>
-    <form class="form pay-report" novalidate><label>Paystack reference<input name="reference" maxlength="100" required placeholder="e.g. T123456789012345"></label>
-    ${amount.replace('Amount to pay', 'Amount you paid')}
-    <button class="btn" type="submit">Confirm my Paystack payment</button><div class="result" aria-live="polite"></div></form>`;
+// Paystack payment page link with the amount pre-filled (Paystack "pre-filling a payment page": ?amount=, ?email=,
+// in cedis). Only for the PAGE mode, when no Paystack API key is set in Apps Script.
+export function paystackPageLink(pageUrl, pesewas, email) {
+  let u; try { u = new URL(pageUrl); } catch { return ''; }
+  if (u.protocol !== 'https:' || !/(^|\.)paystack\.(shop|com)$/.test(u.hostname)) return '';
+  if (pesewas > 0) u.searchParams.set('amount', (pesewas / 100).toFixed(2).replace(/\.00$/, ''));
+  if (email) u.searchParams.set('email', email);
+  return u.toString();
+}
+
+function orderTable(d) {
+  const items = Array.isArray(d.items) ? d.items.filter(i => i && i.qty > 0) : [];
+  if (!items.length) return `<p class="pay-desc">${esc(d.description)}</p>`;
+  return `<table class="boq pay-items"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="num">Amount</th></tr></thead><tbody>
+    ${items.map(i => `<tr><td>${esc(i.item || i.sku)}</td><td>${esc(i.qty)}</td><td class="num">${Number.isFinite(i.amountPesewas) ? moneyExact(i.amountPesewas) : ''}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+// Deposit still owed on an invoice with payment terms (packages): offered as a second, smaller choice.
+const depositDue = d => (d.depositPesewas && !d.depositMet ? Math.min(Math.max(0, d.depositPesewas - d.verifiedPesewas), d.balancePesewas) : 0);
+function payButton(d) {
+  const ps = d.methods.paystack, bal = Math.max(0, d.balancePesewas), label = `Pay ${moneyExact(bal)} with Paystack`, dep = depositDue(d);
+  const depBtn = dep > 0 && dep < bal;
+  if (!ps.available) return `<p class="note">Online payment is not available right now. <a href="https://wa.me/${esc(d.support.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a> and we will help you pay.</p>`;
+  if (ps.mode === 'API') return `<form class="pay-online" novalidate>
+      ${d.emailOnFile ? '' : '<label>Email for your receipt<input name="email" type="email" autocomplete="email" maxlength="254" required></label>'}
+      <button class="btn pay big" type="submit" data-amount="${bal}">${label}</button>
+      ${depBtn ? `<button class="btn ghost small full" type="submit" data-amount="${dep}">Pay only the deposit now (${moneyExact(dep)})</button>` : ''}
+      <p class="small center">Card or Mobile Money · secured by Paystack</p><div class="result" aria-live="polite"></div></form>`;
+  return `<div class="pay-online-page">
+      <a class="btn pay big" data-paypage href="${esc(paystackPageLink(ps.pageUrl, bal))}" target="_blank" rel="noopener" data-copyref="${esc(d.invoiceNo)}">${label}</a>
+      ${depBtn ? `<a class="btn ghost small full" href="${esc(paystackPageLink(ps.pageUrl, dep))}" target="_blank" rel="noopener" data-copyref="${esc(d.invoiceNo)}">Pay only the deposit now (${moneyExact(dep)})</a>` : ''}
+      <p class="small center">Card or Mobile Money · secured by Paystack. If Paystack asks for a reference, use <b>${esc(d.invoiceNo)}</b> <button type="button" class="copy" data-copy="${esc(d.invoiceNo)}">Copy</button></p>
+      <details class="pay-more"><summary>Already paid on Paystack? Confirm it here</summary>
+      <form class="form pay-report" novalidate><label>Paystack reference (from your receipt email)<input name="reference" maxlength="100" required placeholder="e.g. T123456789012345"></label>
+      <button class="btn" type="submit">Confirm my payment</button><div class="result" aria-live="polite"></div></form></details></div>`;
+}
+
+function otherWays(d) {
+  const bank = d.methods.bank || [], momo = d.methods.momo || [];
+  if (!bank.length && !momo.length) return `<p class="small center">Want to pay by bank transfer or Mobile Money? <a href="https://wa.me/${esc(d.support.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a>.</p>`;
+  const tabs = [bank.length && ['BANK', 'Bank transfer', bank], momo.length && ['MOMO', 'Mobile Money', momo]].filter(Boolean);
+  return `<details class="pay-more"><summary>Paid another way? Bank transfer or Mobile Money</summary>
+    ${tabs.length > 1 ? `<div class="tabs" role="tablist" aria-label="Payment method">${tabs.map(([k, n], i) => `<button type="button" role="tab" data-ptab="${k}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>` : ''}
+    ${tabs.map(([k, , a], i) => `<div data-ppanel="${k}"${i ? ' hidden' : ''}>${evidenceForm(k, a, d)}</div>`).join('')}</details>`;
 }
 
 function draw(root) {
   const d = state.data;
-  const pct = d.totalPesewas ? Math.min(100, Math.round((d.verifiedPesewas / d.totalPesewas) * 100)) : 0;
-  const open = d.balancePesewas > 0;
+  const open = d.balancePesewas > 0, paidSome = d.verifiedPesewas > 0;
+  const pending = d.history.some(h => ['PENDING_VERIFICATION', 'UNDER_REVIEW'].includes(h.status));
   root.innerHTML = `
-  <div class="pay-card">
-    <div class="pay-head"><div><small>Invoice</small><b>${esc(d.invoiceNo)}</b></div><span class="badge ${d.status === 'PAID' ? 'pass' : d.status === 'UNPAID' ? 'warn' : ''}">${esc(STATUS[d.status] || d.status)}</span></div>
-    <p><b>${esc(d.customerName)}</b><br>${esc(d.description)}</p>
-    <dl class="pay-totals">
-      <div><dt>Total</dt><dd>${moneyExact(d.totalPesewas)}</dd></div>
-      <div><dt>Verified payments</dt><dd>${moneyExact(d.verifiedPesewas)}</dd></div>
-      <div class="hl"><dt>Outstanding balance</dt><dd>${moneyExact(Math.max(0, d.balancePesewas))}</dd></div>
-      ${d.depositPesewas ? `<div><dt>Required deposit</dt><dd>${moneyExact(d.depositPesewas)} ${d.depositMet ? '<span class="badge pass">Met</span>' : ''}</dd></div>` : ''}
+  <div class="pay-card checkout">
+    <div class="pay-head"><div><small>${d.orderRef ? 'Order' : 'Invoice'}</small><b>${esc(d.orderRef || d.invoiceNo)}</b></div>${d.status !== 'UNPAID' ? `<span class="badge ${d.status === 'PAID' ? 'pass' : ''}">${esc(STATUS[d.status] || d.status)}</span>` : ''}</div>
+    ${orderTable(d)}
+    <dl class="pay-sum">
+      ${paidSome ? `<div><dt>Order total</dt><dd>${moneyExact(d.totalPesewas)}</dd></div><div><dt>Paid</dt><dd>−${moneyExact(d.verifiedPesewas)}</dd></div>` : ''}
+      ${depositDue(d) > 0 ? `<div><dt>Deposit needed before installation</dt><dd>${moneyExact(depositDue(d))}</dd></div>` : ''}
+      <div class="due"><dt>${open ? (paidSome ? 'Left to pay' : 'Total to pay') : 'Total'}</dt><dd>${moneyExact(open ? d.balancePesewas : d.totalPesewas)}</dd></div>
     </dl>
-    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Paid"><span style="width:${pct}%"></span></div>
-    ${d.terms ? `<p class="small"><b>Payment terms:</b> ${esc(d.terms)}</p>` : ''}
-    <p class="small">Only payments verified by our finance team reduce your balance. Payments you report show below as "waiting for finance check" until then.</p>
+    ${d.terms ? `<p class="small">${esc(d.terms)}</p>` : ''}
+    ${open ? payButton(d) : '<p class="result ok">Paid in full. Thank you.</p>'}
+    ${open && pending ? '<p class="small center">We have your payment details and are confirming them. This page updates once confirmed.</p>' : ''}
   </div>
-  ${open ? `<h2>Choose how to pay</h2>
-  <div class="tabs" role="tablist" aria-label="Payment method">
-    <button type="button" role="tab" data-ptab="PAYSTACK" aria-selected="true">Pay online (Paystack)</button>
-    <button type="button" role="tab" data-ptab="BANK" aria-selected="false">Bank transfer</button>
-    <button type="button" role="tab" data-ptab="MOMO" aria-selected="false">Mobile Money</button>
-  </div>
-  <div data-ppanel="PAYSTACK">${paystackPanel(d)}</div>
-  <div data-ppanel="BANK" hidden>${evidenceForm('BANK', d.methods.bank, d)}</div>
-  <div data-ppanel="MOMO" hidden>${evidenceForm('MOMO', d.methods.momo, d)}</div>` : '<p class="result ok">This invoice is fully paid. Thank you.</p>'}
-  <h2>Payment history</h2>
-  ${d.history.length ? `<ul class="pay-history">${d.history.map(h => `<li><div><b>${moneyExact(h.amountPesewas)}</b> · ${esc(CHANNEL[h.channel] || h.channel)}<small>${esc(new Date(h.submittedAt).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' }))} · Ref ${esc(h.reference)}</small>${h.note ? `<small class="ask">We need more information: ${esc(h.note)}</small>` : ''}</div>
+  ${open ? otherWays(d) : ''}
+  ${d.history.length ? `<h2>Payments</h2><ul class="pay-history">${d.history.map(h => `<li><div><b>${moneyExact(h.amountPesewas)}</b> · ${esc(CHANNEL[h.channel] || h.channel)}<small>${esc(new Date(h.submittedAt).toLocaleDateString('en-GH', { day: 'numeric', month: 'short', year: 'numeric' }))} · Ref ${esc(h.reference)}</small>${h.note ? `<small class="ask">We need more information: ${esc(h.note)}</small>` : ''}</div>
     <div><span class="badge ${h.status === 'VERIFIED' ? 'pass' : ['REJECTED', 'DUPLICATE', 'REVERSED'].includes(h.status) ? 'fail' : 'warn'}">${esc(h.statusText)}</span>
-    ${h.receiptNo ? `<button type="button" class="btn ghost small" data-receipt="${esc(h.receiptNo)}">Receipt ${esc(h.receiptNo)}</button>` : ''}</div></li>`).join('')}</ul>` : '<p class="muted">No payments yet.</p>'}
-  <p class="small">Questions? <a href="https://wa.me/${esc(d.support.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a> or call <a href="tel:${esc(d.support.phone.replace(/\s/g, ''))}">${esc(d.support.phone)}</a>.</p>`;
+    ${h.receiptNo ? `<button type="button" class="btn ghost small" data-receipt="${esc(h.receiptNo)}">Receipt ${esc(h.receiptNo)}</button>` : ''}</div></li>`).join('')}</ul>` : ''}
+  <p class="small center">Invoice ${esc(d.invoiceNo)} · Questions? <a href="https://wa.me/${esc(d.support.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a> or call <a href="tel:${esc(d.support.phone.replace(/\s/g, ''))}">${esc(d.support.phone)}</a>.</p>`;
   wire(root);
 }
 
@@ -136,6 +156,7 @@ function wire(root) {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
     setTimeout(() => { b.textContent = 'Copy'; }, 1800);
   }));
+  root.querySelectorAll('[data-copyref]').forEach(a => a.addEventListener('click', () => { navigator.clipboard?.writeText(a.dataset.copyref).catch(() => {}); }));
   root.querySelectorAll('[data-receipt]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
@@ -166,22 +187,23 @@ function wire(root) {
   });
   const online = root.querySelector('form.pay-online');
   if (online) {
-    online.dataset.idem = uuid();
+    const idem = {}; // one key per amount, so a repeat tap reuses the same Paystack checkout
     online.addEventListener('submit', async e => {
-      e.preventDefault(); const f = new FormData(online), amount = ghsToPesewas(f.get('amount'));
-      if (!amount) return result(online, 'Enter the amount you want to pay.', false);
-      if (amount > state.data.balancePesewas) return result(online, 'That is more than your outstanding balance.', false);
-      online.querySelector('button').disabled = true;
+      e.preventDefault(); const f = new FormData(online), email = String(f.get('email') || '').trim();
+      if (!state.data.emailOnFile && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return result(online, 'Enter your email. Paystack sends your receipt there.', false);
+      const amount = Math.min(Number(e.submitter?.dataset.amount) || state.data.balancePesewas, state.data.balancePesewas);
+      online.querySelectorAll('button').forEach(b => (b.disabled = true)); result(online, 'Opening Paystack…', true);
       try {
-        const r = await payApi('pay.paystackStart', { token: state.token, amountPesewas: amount, email: f.get('email'), idempotencyKey: online.dataset.idem });
+        const r = await payApi('pay.paystackStart', { token: state.token, amountPesewas: amount, email: email || undefined, idempotencyKey: (idem[amount] ||= uuid()) });
         if (r.mode === 'API' && /^https:\/\/checkout\.paystack\.com\//.test(r.authorizationUrl)) { sessionStorage.setItem('hc:payToken', state.token); location.href = r.authorizationUrl; return; }
-        result(online, 'Online checkout is not available. Use the Paystack page instead.', false);
-      } catch (err) { result(online, esc(errText(err)), false); online.querySelector('button').disabled = false; }
+        if (r.mode === 'PAGE' && r.pageUrl) { location.href = paystackPageLink(r.pageUrl, amount) || r.pageUrl; return; }
+        result(online, 'Online checkout is not available right now. WhatsApp us and we will help you pay.', false); online.querySelectorAll('button').forEach(b => (b.disabled = false));
+      } catch (err) { result(online, esc(errText(err)), false); online.querySelectorAll('button').forEach(b => (b.disabled = false)); }
     });
   }
   const report = root.querySelector('form.pay-report');
   if (report) report.addEventListener('submit', async e => {
-    e.preventDefault(); const f = new FormData(report), amount = ghsToPesewas(f.get('amount'));
+    e.preventDefault(); const f = new FormData(report), amount = state.data.balancePesewas;
     report.querySelector('button').disabled = true;
     try {
       const r = await payApi('pay.paystackReport', { token: state.token, reference: String(f.get('reference')).trim(), amountPesewas: amount || undefined, idempotencyKey: uuid() });

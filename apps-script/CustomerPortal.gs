@@ -47,15 +47,26 @@ function portalOrder_(p){
   if(!['COMPONENTS','PACKAGE','REDESIGN','ENGINEERED'].includes(p.kind)||!['residential','institutional'].includes(p.customerType)||p.consent!==true)fail_('INVALID_INPUT');
   if(p.website)fail_('INVALID_INPUT');const c=portalContact_(p),feas=['PASS','WARN','FAIL','UNREVIEWED','CONDITIONAL','UNVERIFIED','ENGINEERING_REVIEW_REQUIRED',''].includes(p.feasibility||'')?(p.feasibility||''):'';
   if(p.kind==='PACKAGE'&&feas==='FAIL')fail_('CONFLICT');
-  const est=portalEstimate_(p,pricingData_());portalWrite_(p);
+  const est=portalEstimate_(p,pricingData_());
+  if(p.kind==='COMPONENTS'&&portalOutOfStock_(est.lines).length)fail_('CONFLICT'); // an item sold out since the page loaded
+  portalWrite_(p);
   const out=lock_(()=>{
     const ref=portalReferrer_(p.referralCode),code=ref&&String(ref.phone_e164)!==c.phone_e164?ref.code:'';
-    const row=portalAdd_('Portal_Requests',Object.assign({request_id:id_(),reference:portalReference_('R'),kind:p.kind,created_at:new Date().toISOString(),customer_type:p.customerType,package_id:est.packageId,items_json:JSON.stringify(est.lines.map(l=>({sku:l.sku,qty:l.qty}))),estimate_pesewas:est.total,feasibility_status:feas,referral_code:code,notes:textField_(p.notes||'',1000,false),status:'NEW'},c));
+    const row=portalAdd_('Portal_Requests',Object.assign({request_id:id_(),reference:portalReference_('R'),kind:p.kind,created_at:new Date().toISOString(),customer_type:p.customerType,package_id:est.packageId,items_json:JSON.stringify(est.lines.map(l=>({sku:l.sku,item:l.item,qty:l.qty,unitPesewas:l.unitPesewas,amountPesewas:l.amountPesewas}))),estimate_pesewas:est.total,feasibility_status:feas,referral_code:code,notes:textField_(p.notes||'',1000,false),status:'NEW'},c));
     if(code){const pct=portalCommissionPct_();portalAdd_('Referral_Commissions',{commission_id:id_(),referral_code:code,request_id:row.request_id,request_reference:row.reference,created_at:row.created_at,basis_pesewas:est.total,commission_pct:pct,commission_pesewas:Math.round(est.total*pct/100),status:'PENDING'});}
     return {reference:row.reference,estimatePesewas:est.total,lines:est.lines,status:'NEW'};
   });
   if(p.kind==='COMPONENTS')Object.assign(out,portalPayNow_(out,c));
   return out;
+}
+
+// SKUs that approved supplier stock says are sold out. Unknown stock never blocks an order.
+function portalOutOfStock_(lines){let st={};try{st=typeof supPublicStock_==='function'?supPublicStock_():{};}catch(e){st={};}return lines.filter(l=>st[l.sku]&&st[l.sku].status==='OUT_OF_STOCK').map(l=>l.sku);}
+// Order lines for the customer's payment page (Payments.gs payView_). Only item, quantity and amount leave the server.
+function portalOrderItems_(reference){
+  if(!reference)return [];const r=portalRows_('Portal_Requests').find(x=>x.reference===reference);if(!r)return [];
+  let items=[];try{items=JSON.parse(r.items_json||'[]');}catch(e){return [];}
+  return Array.isArray(items)?items.slice(0,40).map(i=>({sku:String(i.sku||''),item:String(i.item||''),qty:Number(i.qty)||0,amountPesewas:Number.isFinite(Number(i.amountPesewas))?Number(i.amountPesewas):null})).filter(i=>i.qty>0):[];
 }
 
 // Pay now: a component order gets an invoice for its estimate and a secure pay link straight away, so the

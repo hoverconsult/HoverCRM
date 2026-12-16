@@ -54,6 +54,16 @@ assert.equal(call('portal.order',{...contact,phone:'024 435 8117',kind:'PACKAGE'
 props.set('PORTAL_PAY_NOW','OFF');assert.equal(call('portal.order',{...contact,phone:'024 435 8114',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true}).data.pay,undefined);props.delete('PORTAL_PAY_NOW');
 ctx.payInvoiceCreate_=()=>{throw Error('SCHEMA_MISMATCH')};r=call('portal.order',{...contact,phone:'024 435 8115',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true});assert.equal(r.success,true,'order still saved when invoicing fails');assert.equal(r.data.pay,undefined);
 delete ctx.payInvoiceCreate_;delete ctx.payLinkIssue_;
+// Order lines are kept with names and amounts for the checkout page; sold-out items are refused, unknown stock is not.
+const items=ctx.portalOrderItems_(r.data.reference);assert.equal(items.length,1);assert.equal(items[0].sku,sku);assert.equal(items[0].qty,1);assert.ok(items[0].item);assert.equal(items[0].amountPesewas,r.data.estimatePesewas);
+assert.equal(ctx.portalOrderItems_('HC-R-NOPE').length,0);
+ctx.supPublicStock_=()=>({[sku]:{status:'OUT_OF_STOCK'}});
+assert.equal(call('portal.order',{...contact,phone:'024 435 8118',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true}).error.code,'CONFLICT','sold-out item refused');
+ctx.supPublicStock_=()=>({[sku]:{status:'ON_ORDER',leadDays:5}});
+assert.equal(call('portal.order',{...contact,phone:'024 435 8118',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true}).success,true,'on-order items can still be ordered');
+ctx.supPublicStock_=()=>{throw Error('sheet missing');};
+assert.equal(call('portal.order',{...contact,phone:'024 435 8119',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true}).success,true,'stock lookup failure never blocks an order');
+delete ctx.supPublicStock_;
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku:'HC-TAX',qty:1}],customerType:'residential',consent:true}).success,false);
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:0}],customerType:'residential',consent:true}).success,false);
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential'}).success,false,'consent required');
