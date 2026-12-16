@@ -45,6 +45,15 @@ assert.equal(call('portal.order',{...contact,kind:'ENGINEERED',packageId:'=HYPER
 // Components: catalogue price × qty; formula rows and bad quantities rejected
 r=call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:2}],customerType:'residential',consent:true});
 assert.equal(r.data.estimatePesewas,Math.round(fixture.catalog[0][7]*100)*2);
+// Pay now: component orders get an invoice + pay link for the server estimate; packages do not; owner can switch off.
+const payCalls=[];ctx.payInvoiceCreate_=(q,u)=>{payCalls.push(['inv',q,u]);return {invoice_id:'inv1'};};ctx.payLinkIssue_=(q,u)=>{payCalls.push(['link',q,u]);return {token:'t'.repeat(43),invoiceNo:'INV-1'};};
+r=call('portal.order',{...contact,phone:'024 435 8116',email:'ama@example.com',kind:'COMPONENTS',items:[{sku,qty:2}],customerType:'residential',consent:true});
+assert.equal(r.data.pay.token,'t'.repeat(43));assert.equal(r.data.pay.amountPesewas,r.data.estimatePesewas);
+assert.equal(payCalls[0][1].totalPesewas,r.data.estimatePesewas);assert.equal(payCalls[0][1].sourceType,'PORTAL_REQUEST');assert.equal(payCalls[0][1].sourceRef,r.data.reference);assert.equal(payCalls[0][1].customer.email,'ama@example.com');
+assert.equal(call('portal.order',{...contact,phone:'024 435 8117',kind:'PACKAGE',packageId:pkg,customerType:'residential',consent:true,feasibility:'PASS'}).data.pay,undefined,'packages need a quotation first');
+props.set('PORTAL_PAY_NOW','OFF');assert.equal(call('portal.order',{...contact,phone:'024 435 8114',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true}).data.pay,undefined);props.delete('PORTAL_PAY_NOW');
+ctx.payInvoiceCreate_=()=>{throw Error('SCHEMA_MISMATCH')};r=call('portal.order',{...contact,phone:'024 435 8115',kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential',consent:true});assert.equal(r.success,true,'order still saved when invoicing fails');assert.equal(r.data.pay,undefined);
+delete ctx.payInvoiceCreate_;delete ctx.payLinkIssue_;
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku:'HC-TAX',qty:1}],customerType:'residential',consent:true}).success,false);
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:0}],customerType:'residential',consent:true}).success,false);
 assert.equal(call('portal.order',{...contact,kind:'COMPONENTS',items:[{sku,qty:1}],customerType:'residential'}).success,false,'consent required');

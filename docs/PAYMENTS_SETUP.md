@@ -161,3 +161,15 @@ Check these after pasting with a GHS 1 test invoice:
 3. Delete the `payReconcileJob` trigger (Triggers page).
 
 The `Pay_*` tabs can stay. They are not read by anything else.
+
+## Pay now from the Solar Mall basket (component orders)
+
+When a customer sends a component order, the portal also creates an invoice for the server-side estimate (source `PORTAL_REQUEST`, source ref = the order reference) and a pay link. The confirmation screen then shows **Pay GHS … with Paystack**.
+
+1. Paste the updated `apps-script/CustomerPortal.gs` and deploy a **new version** of the web app (same deployment ID).
+2. For checkout to open with the exact order value: set Script Property `PAYSTACK_SECRET_KEY` (`sk_live_…`), then in the console Payment settings set Paystack mode to **API** and Environment to **LIVE**.
+3. Until step 2 is done, the button opens the customer payment page instead (page-mode Paystack, bank or MoMo), with the amount shown.
+4. Payments are verified by `payReconcileJob` (every 15 min) and on the customer's return from Paystack.
+5. To turn Pay now off: Script Property `PORTAL_PAY_NOW` = `OFF`. Orders still save; staff send links manually.
+
+Packages are excluded: they still need an engineered quotation before payment.

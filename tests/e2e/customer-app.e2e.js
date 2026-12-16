@@ -6,9 +6,10 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   const b=await chromium.launch(),errors=[],calls=[];
   const ctx=await b.newContext({viewport:{width:1280,height:900}});
   await ctx.route(/fonts\.googleapis/,r=>r.abort());
+  await ctx.route(/checkout\.paystack\.com/,r=>r.fulfill({contentType:'text/html',body:'<title>Paystack checkout</title>'}));
   await ctx.route(/config\.js$/,r=>r.fulfill({contentType:'text/javascript',body:`window.HC_CONFIG={apiUrl:'${API}',whatsapp:'233244358113'}`}));
   await ctx.route(API,async r=>{const body=JSON.parse(r.request().postData());calls.push(body);assert.equal(r.request().headers()['content-type'].startsWith('text/plain'),true);
-    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[]},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.recommend':{packageId:'HC-3500-8H-BS',customerPrice:null,status:'UNVERIFIED',inverter:{sku:'HC-INV-10K48',kw:10},battery:{sku:'HC-BAT-1500-48',qty:3,nominalKwh:45,usableKwh:36},solar:{sku:'HC-PV-720',qty:13,kwp:9.36},estBackupHours:9.3,upgrade:'Batteries and solar can be added within the equipment limits confirmed at survey.',findings:[]},'portal.ticketPhoto':{photoId:'p1',count:1},'portal.ticketStatus':{reference:'HC-T-261215-ABCDE',stage:'ASSIGNED',workOrderReference:'HC-W-261215-QWERT',scheduledDate:'2026-12-18',completionSummary:''}}[body.operation];
+    const data={'portal.config':{commissionPct:5},'portal.order':{reference:'HC-R-261213-ABCDE',estimatePesewas:123400,lines:[],pay:{token:'P'.repeat(43),invoiceNo:'INV-1',amountPesewas:123400}},'pay.paystackStart':{mode:'API',reference:'HCPSX',authorizationUrl:'https://checkout.paystack.com/testabc'},'portal.ticket':{reference:'HC-T-261213-ABCDE',status:'OPEN'},'portal.registerSystem':{reference:'HC-S-261213-ABCDE'},'portal.referral.join':{code:'HCTEST22',commissionPct:5},'portal.quote':{total:5860400},'portal.recommend':{packageId:'HC-3500-8H-BS',customerPrice:null,status:'UNVERIFIED',inverter:{sku:'HC-INV-10K48',kw:10},battery:{sku:'HC-BAT-1500-48',qty:3,nominalKwh:45,usableKwh:36},solar:{sku:'HC-PV-720',qty:13,kwp:9.36},estBackupHours:9.3,upgrade:'Batteries and solar can be added within the equipment limits confirmed at survey.',findings:[]},'portal.ticketPhoto':{photoId:'p1',count:1},'portal.ticketStatus':{reference:'HC-T-261215-ABCDE',stage:'ASSIGNED',workOrderReference:'HC-W-261215-QWERT',scheduledDate:'2026-12-18',completionSummary:''}}[body.operation];
     r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({success:true,data})});});
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
   // Referral link is remembered
@@ -19,9 +20,17 @@ const BASE=process.env.BASE||'http://localhost:8765/',API='https://script.google
   await p.goto(BASE+'#/cart');await p.waitForSelector('#cart-form');
   await p.click('#cart-form button[type=submit]');assert.match(await p.textContent('#cart-form .result'),/highlighted/);
   await p.fill('#cart-form [name=name]','Ama Mensah');await p.fill('#cart-form [name=phone]','024 435 8113');await p.fill('#cart-form [name=location]','Dawhenya');await p.check('#cart-form [name=consent]');
-  await p.click('#cart-form button[type=submit]');await p.waitForSelector('#cart-form .result.ok');
+  await p.click('#cart-form button[type=submit]');await p.waitForSelector('#cart .sent');
   let o=calls.find(c=>c.operation==='portal.order');assert.equal(o.channel,'customer');assert.equal(o.payload.kind,'COMPONENTS');assert.equal(o.payload.items.length,2);assert.equal(o.payload.referralCode,'HCFRIEND');
-  assert.match(await p.textContent('#cart-form .result'),/HC-R-261213-ABCDE/);assert.equal(await p.isHidden('#cart-count'),true,'cart cleared');
+  assert.match(await p.textContent('#cart .sent'),/HC-R-261213-ABCDE/);assert.equal(await p.locator('#cart .boq tbody tr').count(),2,'order summary stays visible');assert.match(await p.textContent('#cart'),/payment link/);assert.equal(await p.isHidden('#cart-count'),true,'cart cleared');
+  await p.goto(BASE+'#/components');await p.goto(BASE+'#/cart');assert.match(await p.textContent('#cart .recent'),/HC-R-261213-ABCDE/,'reference kept on this device');
+  // Pay now: needs an email, then opens Paystack checkout for the order value
+  await p.goto(BASE+'#/components');await p.locator('[data-add]').first().click();await p.goto(BASE+'#/cart');await p.waitForSelector('#cart-form');
+  await p.fill('#cart-form [name=name]','Ama Mensah');await p.fill('#cart-form [name=phone]','024 435 8113');await p.fill('#cart-form [name=location]','Dawhenya');await p.check('#cart-form [name=consent]');
+  await p.click('#cart-form button[type=submit]');await p.waitForSelector('#paynow');assert.match(await p.textContent('#paynow .btn.pay'),/1,234/);
+  await p.click('#paynow .btn.pay');assert.match(await p.textContent('#paynow .result'),/email/i);
+  await p.fill('#paynow [name=email]','ama@example.com');await Promise.all([p.waitForURL(/checkout\.paystack\.com/),p.click('#paynow .btn.pay')]);
+  const ps=calls.filter(c=>c.operation==='pay.paystackStart').at(-1);assert.equal(ps.channel,'pay');assert.equal(ps.payload.amountPesewas,123400);assert.equal(ps.payload.token,'P'.repeat(43));assert.equal(ps.payload.email,'ama@example.com');
   // Engineered package (Route 2): materials beside customer diagram, no unapproved price, quotation request
   await p.goto(BASE+'#/packages/HC-2000-4H-BS');await p.waitForSelector('#pkg-form');
   assert.equal(await p.locator('.schematic img').getAttribute('src'),'schematics/v2/HC-2000-4H-BS.svg');

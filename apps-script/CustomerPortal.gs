@@ -48,12 +48,26 @@ function portalOrder_(p){
   if(p.website)fail_('INVALID_INPUT');const c=portalContact_(p),feas=['PASS','WARN','FAIL','UNREVIEWED','CONDITIONAL','UNVERIFIED','ENGINEERING_REVIEW_REQUIRED',''].includes(p.feasibility||'')?(p.feasibility||''):'';
   if(p.kind==='PACKAGE'&&feas==='FAIL')fail_('CONFLICT');
   const est=portalEstimate_(p,pricingData_());portalWrite_(p);
-  return lock_(()=>{
+  const out=lock_(()=>{
     const ref=portalReferrer_(p.referralCode),code=ref&&String(ref.phone_e164)!==c.phone_e164?ref.code:'';
     const row=portalAdd_('Portal_Requests',Object.assign({request_id:id_(),reference:portalReference_('R'),kind:p.kind,created_at:new Date().toISOString(),customer_type:p.customerType,package_id:est.packageId,items_json:JSON.stringify(est.lines.map(l=>({sku:l.sku,qty:l.qty}))),estimate_pesewas:est.total,feasibility_status:feas,referral_code:code,notes:textField_(p.notes||'',1000,false),status:'NEW'},c));
     if(code){const pct=portalCommissionPct_();portalAdd_('Referral_Commissions',{commission_id:id_(),referral_code:code,request_id:row.request_id,request_reference:row.reference,created_at:row.created_at,basis_pesewas:est.total,commission_pct:pct,commission_pesewas:Math.round(est.total*pct/100),status:'PENDING'});}
     return {reference:row.reference,estimatePesewas:est.total,lines:est.lines,status:'NEW'};
   });
+  if(p.kind==='COMPONENTS')Object.assign(out,portalPayNow_(out,c));
+  return out;
+}
+
+// Pay now: a component order gets an invoice for its estimate and a secure pay link straight away, so the
+// customer can go to Paystack from the confirmation screen. Packages still need an engineered quotation first.
+// Owner can switch this off with Script Property PORTAL_PAY_NOW = OFF. Best effort: the order is already saved.
+function portalPayNow_(order,c){
+  if(String(prop_('PORTAL_PAY_NOW')||'ON').toUpperCase()==='OFF'||typeof payInvoiceCreate_!=='function'||typeof payLinkIssue_!=='function')return {};
+  try{
+    const who={user_id:'PORTAL'},inv=payInvoiceCreate_({totalPesewas:order.estimatePesewas,customer:{name:c.name,phone:c.phone_e164,email:c.email},sourceType:'PORTAL_REQUEST',sourceRef:order.reference,description:'SolarMallGH component order '+order.reference},who);
+    const link=payLinkIssue_({invoiceId:inv.invoice_id},who);
+    return {pay:{token:link.token,invoiceNo:link.invoiceNo,amountPesewas:order.estimatePesewas,email:c.email}};
+  }catch(e){console.log('pay now '+order.reference+': '+e.message);return {};}
 }
 
 function portalTicket_(p){
