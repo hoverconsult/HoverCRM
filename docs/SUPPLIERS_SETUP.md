@@ -37,7 +37,7 @@ Tabs are created on first use: `Suppliers`, `Supplier_Links`, `Supplier_Products
    - Pick the matching Hover item (for example `HC-INV-5K48`) before approving. Then the item appears under **Availability by item**.
 5. Optional: switch on automatic requests under **Suppliers > Confirmation requests** (owner only). See section 4.
 
-**Loading an existing price list for a supplier.** Issue the supplier's link and open it yourself. Upload their filled template on the **List many items at once** card. The lines arrive as PENDING, like any other submission, and you approve them in **To review**. When `Hover_Consult_Supplier_Price_Book_Updated.xlsx` is uploaded to the project, it can be converted into one template per supplier.
+**Loading an existing price list for a supplier.** Issue the supplier's link and open it yourself. Upload their filled template on the **List many items at once** card. The **price book** (`customer-app/templates/Hover_Supplier_Price_Book_Template.xlsx`, rebuilt with `python3 tools/build_supplier_price_book.py <out.xlsx>`) pre-lists every hardware SKU of the 168 packages; suppliers fill quantity and price only, plus a Supplier details tab for procurement (not loaded by the portal: copy what changed into the Suppliers tab). Pre-listed lines left blank are skipped; a line without an item code updates the product it created earlier (same Hover code, else same item name). The lines arrive as PENDING, like any other submission, and you approve them in **To review**. When `Hover_Consult_Supplier_Price_Book_Updated.xlsx` is uploaded to the project, it can be converted into one template per supplier.
 
 ## 3. Rules the system enforces
 

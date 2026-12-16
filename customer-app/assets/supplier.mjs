@@ -95,8 +95,8 @@ function draw() {
       ${d.products.length ? d.products.map(productCard).join('') : '<p class="muted">No components yet. Add them below.</p>'}</section>
     <details class="s-card" ${d.products.length ? '' : 'open'}><summary>Add a component</summary>${newItemForm()}</details>
     <details class="s-card"><summary>List many items at once (Excel or CSV)</summary>
-      <ol><li>Download the template: <a href="templates/Hover_Supplier_Price_List_Template.xlsx" download>Excel (.xlsx)</a> or <a href="templates/Hover_Supplier_Price_List_Template.csv" download>CSV</a>.</li>
-      <li>Fill one row per item on the <b>Items</b> sheet. To update an item you listed before, use the same item code.</li>
+      <ol><li>Download the template: <a href="templates/Hover_Supplier_Price_Book_Template.xlsx" download>Excel price book (.xlsx, all Hover items listed)</a> or <a href="templates/Hover_Supplier_Price_List_Template.csv" download>CSV</a>.</li>
+      <li>On the <b>Items</b> sheet, fill quantity, price and stock status for the items you supply. Leave the others blank. To update later, upload the same file again with new figures.</li>
       <li>Choose the filled file here, check the preview, then press <b>Send to Hover Consult</b>.</li></ol>
       <label for="s-file">Filled price list (.xlsx or .csv)</label><input id="s-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
       <div id="s-bulk"></div></details>
@@ -178,7 +178,7 @@ function wire() {
     if (!file) return refreshCount();
     try {
       const rows = /\.csv$/i.test(file.name) ? parseCsv(await file.text()) : await readXlsx(await file.arrayBuffer());
-      const products = state.data.products.map(p => ({ productId: p.productId, supplierSku: p.supplierSku, name: p.name, status: p.status }));
+      const products = state.data.products.map(p => ({ productId: p.productId, supplierSku: p.supplierSku, hoverSku: p.hoverSku, name: p.name, status: p.status }));
       state.bulk = rowsToItems(rows, { products, catalogue: state.data.hoverCatalogue });
       const { items, errors } = state.bulk;
       box.innerHTML = `<p><b>${items.length}</b> row(s) ready (${items.filter(i => i._update).length} updates, ${items.filter(i => !i._update).length} new).${errors.length ? ` <b>${errors.length}</b> row(s) need fixing and will not be sent:` : ''}</p>
