@@ -4,3 +4,8 @@ node_modules/
 /data/
 engineering/__pycache__/
 engineering/private/
+/public/
+.env
+.env.*
+!.env.example
+.vercel/
