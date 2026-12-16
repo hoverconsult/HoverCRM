@@ -1,18 +1,35 @@
-// Customer channel to the Apps Script web app. text/plain avoids a CORS preflight,
-// which Apps Script cannot answer; the exec URL's redirect response is CORS-readable.
+// Customer channel to the Apps Script web app.
+// On hoverconsult.com the build sets HC_CONFIG.gatewayUrl ('/api/public'): requests go same-origin to the
+// Vercel gateway, which forwards them to Apps Script. Bodies too large for a Vercel function (payment
+// evidence, supplier quote files) and the GitHub Pages copy go straight to the exec URL.
+// Direct calls use text/plain to avoid a CORS preflight, which Apps Script cannot answer.
 const cfg = () => window.HC_CONFIG || {};
+const GAS = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+export const GATEWAY_MAX = 4000000;
+const gateway = () => (typeof cfg().gatewayUrl === 'string' && /^\/api\/[a-z-]+$/.test(cfg().gatewayUrl) ? cfg().gatewayUrl : '');
+const direct = () => (GAS.test(cfg().apiUrl || '') ? cfg().apiUrl : '');
 
-export const apiReady = () => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cfg().apiUrl || '');
+export const apiReady = () => !!(gateway() || direct());
+
+export function endpointFor(bodyLength) {
+  if (gateway() && (bodyLength <= GATEWAY_MAX || !direct())) return { url: gateway(), viaGateway: true };
+  return { url: direct(), viaGateway: false };
+}
 
 export async function api(operation, payload = {}, channel = 'customer') {
   if (!apiReady()) throw Object.assign(Error('OFFLINE'), { code: 'NOT_CONFIGURED' });
-  const res = await fetch(cfg().apiUrl, {
+  const body = JSON.stringify({ channel, operation, payload });
+  const { url, viaGateway } = endpointFor(body.length);
+  const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ channel, operation, payload }),
+    headers: { 'Content-Type': viaGateway ? 'application/json' : 'text/plain;charset=utf-8' },
+    body,
     signal: AbortSignal.timeout(channel === 'customer' ? 30000 : 90000),
   });
-  if (!res.ok) throw Object.assign(Error('HTTP ' + res.status), { code: 'UNAVAILABLE' });
+  if (!res.ok) {
+    const code = res.status === 429 ? 'RETRYABLE' : res.status === 400 ? 'INVALID_INPUT' : 'UNAVAILABLE';
+    throw Object.assign(Error('HTTP ' + res.status), { code });
+  }
   const out = await res.json();
   if (!out.success) throw Object.assign(Error(out.error?.code || 'ERROR'), { code: out.error?.code || 'ERROR' });
   return out.data;

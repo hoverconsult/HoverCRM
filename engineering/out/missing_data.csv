@@ -1,7 +1,0 @@
-id,item,impact,needed_from_owner
-MD-01,Hover_Consult_Supplier_Price_Book_Updated.xlsx (8 Dec 2026),"Not in project files. Only the 12 references quoted in instruction §16 are loaded; no supplier codes, models, stock, lead times, warranties or accessory costs. Gross margin cannot be computed for any complete package.",Upload the workbook.
-MD-02,Approved 13-family customer-facing package catalogue,"Not in project files. Only ""Hover SolarBalance"" and ""Hover SolarBalance Pro"" are named (instruction §14) with no specs or prices. No family mapping produced; nothing invented.","Upload the marketing catalogue: names, descriptions, base configs, approved starting prices."
-MD-03,"Equipment datasheets (all inverters, batteries, panels)",124 mandatory spec fields MISSING (see Missing_Specs). Every package is at best UNVERIFIED.,Manufacturer + model + datasheet PDF for each SKU actually stocked.
-MD-04,"Hover_Consult_Solar_Price_Guide.xlsx (non-""Approved"" version named in §3)","Only the ""_Approved"" guide exists in project files; used as historical reference.","Confirm the Approved guide is the one meant, or upload the other."
-MD-05,Prices for protection items,"Battery DC breaker, AC/DC SPD, ATS, PV isolator, busbar listed in every BoQ at no price.",Approved SKUs and prices.
-MD-06,Margin policy,"RESOLVED 14 Dec: selling price must be at least cost x 1.15 on every line and package (rule C01, Settings!B3). Still missing: the unit cost of most SKUs, so 168 packages show INCOMPLETE in the workbook.",Unit costs in Price_Inputs column J (yellow cells).

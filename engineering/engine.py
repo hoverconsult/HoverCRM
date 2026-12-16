@@ -28,6 +28,12 @@ class Catalogue:
         for r in rd('equipment_specifications.csv'):
             self.specs[(r['sku'], r['field'])] = r
         self.suppliers = rd('supplier_products.csv')
+        # Supplier costs are private (not in the public repo). Overlay them when the private file is present.
+        pc = os.environ.get('HC_SUPPLIER_COSTS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'private', 'supplier_costs.csv')
+        self.has_private_costs = os.path.exists(pc)
+        costs = {r['supplier_product_id']: r['procurement_price_ghs'] for r in csv.DictReader(open(pc))} if self.has_private_costs else {}
+        for s in self.suppliers:
+            s['procurement_price_ghs'] = costs.get(s['supplier_product_id'], '')
         self.owner_prices = {r['sku']: r for r in rd('owner_prices.csv')} if os.path.exists(os.path.join(d, 'owner_prices.csv')) else {}
         R = json.load(open(rules))
         self.P = {k: v['value'] for k, v in R['params'].items()}
@@ -43,16 +49,29 @@ class Catalogue:
         except ValueError:
             return r['value'], r['status']
 
+    def standard_price(self, sku):
+        """Supplier cost x (1 + STANDARD_MARKUP_ON_COST), rounded to the cedi; None when no supplier cost is mapped."""
+        cand = self.procurement_candidate(sku)
+        if not cand or 'STANDARD_MARKUP_ON_COST' not in self.P:
+            return None
+        return float(math.floor(float(cand['procurement_price_ghs']) * (1 + self.P['STANDARD_MARKUP_ON_COST']) + 0.5))  # half up, as Excel ROUND
+
     def price(self, sku):
-        """Selling price used: owner-confirmed price if any, else the v1 historical selling reference."""
+        """Selling price used: owner-confirmed price, else supplier cost at the standard markup (owner, 15 Dec 2026),
+        else the v1 historical selling reference."""
         if sku in self.owner_prices:
             return float(self.owner_prices[sku]['selling_price_ghs'])
+        sp = self.standard_price(sku)
+        if sp is not None:
+            return sp
         v = self.items[sku]['historical_selling_ref_ghs']
         return float(v) if v not in ('', None) else None
 
     def price_basis(self, sku):
         if sku in self.owner_prices:
             return 'OWNER_CONFIRMED'
+        if self.standard_price(sku) is not None:
+            return 'STANDARD_MARKUP_ON_COST'
         return 'HISTORICAL_REF_UNCONFIRMED' if self.items[sku]['historical_selling_ref_ghs'] not in ('', None) else 'MISSING_PRICE'
 
     def provenance(self, status):
@@ -68,7 +87,7 @@ class Catalogue:
                 and r['package_eligibility'] in ('PACKAGE_MINIMUM', 'PACKAGE_CANDIDATE', 'PACKAGE_ELIGIBLE')]
 
     def procurement_candidate(self, sku):
-        c = [s for s in self.suppliers if s['candidate_catalogue_sku'] == sku]
+        c = [s for s in self.suppliers if s['candidate_catalogue_sku'] == sku and s['procurement_price_ghs'] not in ('', None)]
         return c[0] if c else None
 
 

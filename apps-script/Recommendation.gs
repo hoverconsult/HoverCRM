@@ -129,7 +129,12 @@ function portalRecommend_(p) {
     day = Number(p.daytimeLoadKwh); if (!Number.isFinite(day) || day < 0 || day > 500) fail_('INVALID_INPUT');
   }
   const d = recommendDesign_(Math.round(loadW), hours, type, day);
-  return Object.assign({ packageId: recNearestPackageId_(loadW, hours, type), customerPrice: null,
-    priceNote: 'Your price is confirmed in a formal quotation after an engineer checks the design.' }, d,
+  const packageId = recNearestPackageId_(loadW, hours, type), live = packageId && typeof ppPackagePriceSafe_ === 'function' ? ppPackagePriceSafe_(packageId) : null;
+  // Design selection stays identical to the engineering BoQ (same 168 designs), so the price below matches it.
+  // customerPrice: whole GHS for the nearest standard package, only when the owner has switched package prices on
+  // and every BoQ line has a selling price. Never a cost or a margin.
+  return Object.assign({ packageId, customerPrice: live ? { residentialGhs: live.residential, institutionalGhs: live.institutional, packageId } : null,
+    priceNote: live ? 'Estimated price for the nearest standard package, including installation, excluding tax. Confirmed in your formal quotation after an engineer checks the design.'
+      : 'Your price is confirmed in a formal quotation after an engineer checks the design.' }, d,
     { findings: d.findings.filter(f => f.status === 'FAIL' || f.status === 'ENGINEERING_REVIEW_REQUIRED').map(f => f.rule) });
 }

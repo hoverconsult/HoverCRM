@@ -9,7 +9,10 @@ sys.path.insert(0, os.path.join(ROOT, 'engineering'))
 from engine import Catalogue, boq_lines, charging_audit, check_pv_input, commercial, design  # noqa: E402
 
 C = Catalogue()
-OUT = os.path.join(ROOT, 'engineering', 'out')
+if not C.has_private_costs:
+    sys.exit('engineering tests need engineering/private/supplier_costs.csv (private supplier costs; not in the repo)')
+# Full results (with cost-based checks) stay private; the public engineering/out holds no costs.
+OUT = os.path.join(ROOT, 'engineering', 'private', 'out')
 results = []
 def t(name, cond, detail=''):
     results.append((name, bool(cond), detail)); print(('PASS ' if cond else 'FAIL ') + name + (f' — {detail}' if detail else ''))
@@ -34,10 +37,13 @@ t('AT07 daytime consumption deducted before battery replenishment', a1['availabl
 d = design(C, 1000, 24, 'BS')
 t('AT08 24h autonomy runs full energy + charging assessment (hourly sim)', d['sim'] is not None and any(f['rule_id'] == 'R06_GRID_RECHARGE' for f in d['findings']), str(d['sim']))
 d = design(C, 10000, 4, 'B'); L10 = boq_lines(C, d); cm = commercial(C, d, L10)
-t('AT10a owner price 12kW GHS15,000 clears 15% markup on GHS12,500 cost', cm['commercial_status'] != 'MARGIN_BELOW_MIN', cm['commercial_flags'] or 'no flags')
+t('AT10a owner price 12kW GHS15,000 clears the 15% markup on its supplier cost', cm['commercial_status'] != 'MARGIN_BELOW_MIN', cm['commercial_flags'] or 'no flags')
 C.owner_prices['HC-INV-12K48'] = dict(C.owner_prices['HC-INV-12K48'], selling_price_ghs='12000')
 cm = commercial(C, d, boq_lines(C, d)); C.owner_prices['HC-INV-12K48']['selling_price_ghs'] = '15000'
 t('AT10b selling price below cost x 1.15 raises MARGIN_BELOW_MIN', cm['commercial_status'] == 'MARGIN_BELOW_MIN', cm['commercial_flags'][:90])
+t('C02 standard markup: cost x 1.25 sets price where no owner price', C.price('HC-BAT-1024-48') == 20625 and C.price_basis('HC-BAT-1024-48') == 'STANDARD_MARKUP_ON_COST' and C.price('HC-PRO-ATS') == 313)
+t('C03 owner-confirmed price wins over standard markup', C.price('HC-INV-12K48') == 15000 and C.price_basis('HC-INV-12K48') == 'OWNER_CONFIRMED')
+t('C04 no cost -> historical reference kept', C.price('HC-INV-10K48') == 15000 and C.price_basis('HC-INV-10K48') == 'HISTORICAL_REF_UNCONFIRMED')
 from engine import retail_check
 r = retail_check(C, ['HC-INV-3K24', 'HC-BAT-1024-48'])
 t('R21 retail order exempt from package minimums but warns on 24V inverter + 48V battery', r['exempt_from_package_minimums'] and r['status'] == 'CONDITIONAL', r['warnings'][0][:80])

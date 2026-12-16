@@ -3,3 +3,9 @@ node_modules/
 *.log
 /data/
 engineering/__pycache__/
+engineering/private/
+/public/
+.env
+.env.*
+!.env.example
+.vercel/

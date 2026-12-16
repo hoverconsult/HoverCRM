@@ -1,4 +1,4 @@
-import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
+import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, applyLivePrices, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
 import { api, apiReady, errorText } from './api.mjs';
 import { renderPay, handlePaystackReturn } from './pay.mjs';
 
@@ -40,7 +40,7 @@ function route() {
   if (view === 'report') selectTab(['register', 'track'].includes(params.get('tab')) ? params.get('tab') : 'problem');
   if (view === 'refer') renderReferMine();
   if (view === 'pay') renderPay($('#pay-body'), decodeURIComponent(parts[1] || ''));
-  document.title = (view === 'home' ? '' : $(`[data-view="${view}"] h1`)?.textContent + ' | ') + 'Solar Mall by Hover Consult';
+  document.title = (view === 'home' ? '' : $(`[data-view="${view}"] h1`)?.textContent + ' | ') + 'SolarMallGH by Hover Consult';
   $('#main').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
@@ -363,7 +363,7 @@ function renderReferMine() {
     <div class="row"><button class="btn" type="button" id="ref-share">Share my link</button><a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Share on WhatsApp</a></div>
     ${mine.commissionPct ? `<p class="small">Current commission: ${esc(mine.commissionPct)}% of the paid sale value, paid after the customer completes payment.</p>` : '<p class="small">Commission rate is confirmed by Hover Consult when your referral buys.</p>'}</div>`;
   $('#ref-share').onclick = async () => {
-    if (navigator.share) { try { await navigator.share({ title: 'Solar Mall by Hover Consult', text, url: link }); } catch {} }
+    if (navigator.share) { try { await navigator.share({ title: 'SolarMallGH by Hover Consult', text, url: link }); } catch {} }
     else { await navigator.clipboard?.writeText(link); $('#ref-share').textContent = 'Link copied'; }
   };
 }
@@ -417,6 +417,14 @@ async function boot() {
   }
   await handlePaystackReturn().catch(() => {});
   route();
+  // Live selling prices (supplier cost x owner markup) replace the static list when the price service answers.
+  if (apiReady() && catalogue.items.length) api('portal.prices').then(live => {
+    ({ catalogue, packages } = applyLivePrices(catalogue, packages, live));
+    renderCatalogue(); renderFinder();
+    const [path, query] = location.hash.replace(/^#\//, '').split('?'), [v, id] = path.split('/');
+    if (v === 'packages' && id) renderPackage(decodeURIComponent(id), new URLSearchParams(query || '').get('c'));
+    if (v === 'cart') renderCart();
+  }).catch(() => {});
   if (apiReady()) api('portal.config').then(c => { if (c.commissionPct) $('#refer-intro').textContent += ` Current commission: ${c.commissionPct}% of the paid sale value.`; }).catch(() => {});
 }
 boot();
