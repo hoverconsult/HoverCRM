@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Vercel build for hoverconsult.com. Produces ./public:
 //   /                 corporate website, taken unchanged from github.com/hoverconsult/site (SITE_REF branch)
-//                     with GitHub Pages absolute URLs moved to APP_BASE_URL and a SolarMallGH nav link added
+//                     with GitHub Pages absolute URLs moved to APP_BASE_URL, the old "Shop" nav link removed
+//                     (SolarMallGH replaces it) and a SolarMallGH nav link added
 //   /solarmallgh/     Solar Mall PWA (customer-app/), gateway turned on in config.js
 //   /solarmallgh/go.html  path → hash router for /solarmallgh/products, /packages, /calculator, /pay, /track, /supplier
 // Nothing here changes either source folder; GitHub Pages keeps serving them as before.
@@ -27,9 +28,15 @@ export function addSolarMallNav(html, href) {
   return html.replace(/(<nav\b[^>]*>(?:(?!<\/nav>)[\s\S])*?)(<a class="(?:nav-cta|cta)")/, `$1<a data-solarmallgh href="${href}">SolarMallGH</a>$2`);
 }
 
+// SolarMallGH is the shop, so drop the site's own "Shop" link (shop.html, any ../ depth) from every <nav>.
+// shop.html itself stays published for old bookmarks and search results.
+export function removeShopNav(html) {
+  return html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g, nav => nav.replace(/<a\b[^>]*\bhref="(?:\.\.\/)*shop\.html"[^>]*>\s*Shop\s*<\/a>/g, ''));
+}
+
 export function transformSiteFile(rel, text) {
   let out = text.split(OLD_SITE).join(BASE);
-  if (rel.endsWith('.html')) out = addSolarMallNav(out, SOLAR + '/');
+  if (rel.endsWith('.html')) out = addSolarMallNav(removeShopNav(out), SOLAR + '/');
   return out;
 }
 
