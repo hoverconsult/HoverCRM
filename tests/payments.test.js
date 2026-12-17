@@ -243,5 +243,13 @@ check('Secrets and money: settings never return the Paystack secret; all amounts
   for(const a of rows('Pay_Allocations'))assert.ok(Number.isSafeInteger(a.amount_pesewas));
   assert.equal(lockDepth,0);assert.ok(lockCalls>20,'mutations run under LockService');
 });
+check('Checkout page: SolarMallGH order lines, order reference and email-on-file flag; no lines for other invoices',()=>{
+  ctx.portalOrderItems_=ref=>ref==='HC-R-1'?[{sku:'HC-PV-600',item:'600W panel',qty:4,amountPesewas:520000}]:[];
+  const a=invoice(520000,{sourceType:'PORTAL_REQUEST',sourceRef:'HC-R-1'}),v=view(a.token);
+  assert.equal(v.orderRef,'HC-R-1');assert.equal(v.items.length,1);assert.equal(v.items[0].item,'600W panel');assert.equal(v.emailOnFile,true);
+  const b=invoice(100000,{customer:{name:'Kojo',phone:'0244000002'}}),w=view(b.token);assert.equal(w.orderRef,'');assert.equal(w.items.length,0);assert.equal(w.emailOnFile,false);
+  ctx.portalOrderItems_=()=>{throw Error('sheet gone');};assert.equal(view(a.token).items.length,0,'missing order data never breaks the page');
+  delete ctx.portalOrderItems_;
+});
 
 console.log(results.map(r=>'PASS: '+r).join('\n'));

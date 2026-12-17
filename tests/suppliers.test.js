@@ -98,6 +98,7 @@ check('Approval creates product, first price and confirmed stock; quotation view
   const out=staff('sup.sub.approve',{submissionId:p[0].submissionId,hoverSku:'HC-INV-5K48'});A.pid=out[0].productId;
   const v=view(A.token),x=v.products[0];assert.equal(x.pricePesewas,650000);assert.equal(x.stockState,'CONFIRMED');assert.equal(x.hoverSku,'HC-INV-5K48');assert.equal(x.priceState,'CURRENT');
   assert.equal(staff('sup.sub.approve',{submissionId:p[0].submissionId})[0].changed,false,'approving twice is a no-op');
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(supPublicStock_())',ctx)),{'HC-INV-5K48':{status:'IN_STOCK'}},'customer stock: status only, no quantities, costs or supplier names');
   assert.throws(()=>staff('sup.product.map',{productId:A.pid,hoverSku:'HC-NOT-REAL'}),/INVALID_INPUT/);
 });
 
@@ -135,6 +136,7 @@ check('Price change: default manual review; approval appends history and superse
 
 check('Stale and unverified stock never shows as confirmed; availability is staff-only procurement cost',()=>{
   days(8);let x=view(A.token);assert.equal(x.products[0].stockState,'STALE');assert.equal(x.needsConfirmation,true);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(supPublicStock_())',ctx)),{},'stale stock is not shown to customers (and never blocks an order)');
   let av=staff('sup.availability');let inv=av.items.find(i=>i.hoverSku==='HC-INV-5K48');assert.equal(inv.confirmedSuppliers,0);assert.equal(inv.bestConfirmedPesewas,null);assert.match(av.note,/never shown to customers/);
   // confirmAll (auto rule confirmUnchanged=true by default) re-confirms the approved values only
   const c=vend('sup.confirmAll',{token:A.token,idempotencyKey:idem()});assert.equal(c.data.autoApplied,1);
@@ -162,6 +164,7 @@ check('Auto-apply rules (owner): small price change and stock-only; new products
   staff('sup.settings.save',{autoApply:{priceChangePct:0,stockOnly:false}},OWNER);
   const all=pending();staff('sup.sub.approve',{submissionIds:all.map(p=>p.submissionId)});
   const x=view(A.token).products.find(p=>p.productId===A.pid);assert.equal(x.stockStatus,'OUT_OF_STOCK');assert.equal(x.stockQty,0);assert.equal(x.pricePesewas,673200);
+  assert.equal(vm.runInContext('supPublicStock_()',ctx)['HC-INV-5K48'].status,'OUT_OF_STOCK','customer stock follows the approved supplier stock');
   assert.ok(!staff('sup.availability').items.find(i=>i.hoverSku==='HC-INV-5K48').offers.find(o=>o.productId===A.pid).available,'out of stock is not available');
   assert.ok(staff('sup.availability').items.some(i=>i.hoverSku==='UNMAPPED'),'unmapped new product listed separately');
 });

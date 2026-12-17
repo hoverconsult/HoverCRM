@@ -1,4 +1,4 @@
-import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, applyLivePrices, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
+import { money, TYPE_LABEL, findPackage, options, estimate, nearestPackage, voltageWarning, packageAction, cartAdd, cartSet, cartLines, cartTotal, applyLivePrices, stockOf, canBuy, stockLabel, referralFromUrl, normalisePhone, whatsappLink, requestMessage, partsFor } from './lib.mjs';
 import { api, apiReady, errorText } from './api.mjs';
 import { renderPay, handlePaystackReturn } from './pay.mjs';
 
@@ -55,15 +55,17 @@ function renderCatalogue() {
   const groups = [...new Set(items.map(i => i.category))];
   $('#catalogue').innerHTML = groups.map(g => `
     <div class="cat-group"><h2>${esc(g)}</h2><ul class="items">${items.filter(i => i.category === g).map(i => {
-      const inCart = cart.find(l => l.sku === i.sku);
-      return `<li class="item"><div><b>${esc(i.item)}</b><small>Per ${esc(i.unit.toLowerCase())}</small></div>
+      const inCart = cart.find(l => l.sku === i.sku), st = stockOf(i), label = stockLabel(i), ok = canBuy(i);
+      return `<li class="item${ok ? '' : ' oos'}"><div><b>${esc(i.item)}</b><small>Per ${esc(i.unit.toLowerCase())}</small>${label ? `<span class="stock stock-${st.toLowerCase().replace(/_/g, '-')}">${esc(label)}</span>` : ''}</div>
         <span class="price">${money(i.pricePesewas)}</span>
-        <button type="button" class="btn add ${inCart ? 'in' : ''}" data-add="${esc(i.sku)}">${inCart ? `In list (${inCart.qty})` : 'Add to list'}</button></li>`;
+        ${ok ? `<button type="button" class="btn add ${inCart ? 'in' : ''}" data-add="${esc(i.sku)}">${inCart ? `In list (${inCart.qty})` : 'Add to list'}</button>`
+    : `<button type="button" class="btn add" disabled aria-disabled="true" aria-label="${esc(i.item)} is out of stock">Out of stock</button>`}</li>`;
     }).join('')}</ul></div>`).join('');
 }
 $('#cat-filters').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { activeCat = b.dataset.cat; renderCatalogue(); } });
 $('#catalogue').addEventListener('click', e => {
-  const b = e.target.closest('[data-add]'); if (!b) return;
+  const b = e.target.closest('[data-add]'); if (!b || b.disabled) return;
+  if (!canBuy(catalogue.items.find(i => i.sku === b.dataset.add))) return;
   cart = cartAdd(cart, b.dataset.add); saveCart(); renderCatalogue();
   $(`[data-add="${CSS.escape(b.dataset.add)}"]`)?.focus();
 });
@@ -91,12 +93,13 @@ function renderCart() {
     return;
   }
   $('#cart').innerHTML = `<table class="boq"><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="num">Amount</th></tr></thead><tbody>
-    ${lines.map(l => `<tr><td>${esc(l.item)}<small>${money(l.pricePesewas)} per ${esc(l.unit.toLowerCase())}</small></td>
+    ${lines.map(l => `<tr${l.outOfStock ? ' class="oos"' : ''}><td>${esc(l.item)}<small>${money(l.pricePesewas)} per ${esc(l.unit.toLowerCase())}</small>${l.outOfStock ? '<span class="stock stock-out-of-stock">Out of stock</span>' : ''}</td>
       <td><input class="qty" type="number" min="0" max="500" value="${l.qty}" data-qty="${esc(l.sku)}" aria-label="Quantity of ${esc(l.item)}"></td>
       <td class="num">${money(l.amountPesewas)}</td></tr>`).join('')}
     </tbody><tfoot><tr><th scope="row" colspan="2">Estimate</th><td class="num total">${money(total)}</td></tr></tfoot></table>
     ${voltageWarning(lines) ? `<p class="warnbox" role="note">${esc(voltageWarning(lines))}</p>` : ''}
     <p class="note">Excludes taxes, delivery and installation; we quote any of these separately.</p>
+    ${lines.some(l => l.outOfStock) ? `<div class="warnbox" role="alert"><p>Some items in your list are out of stock. Remove them to continue, or message us on WhatsApp for an alternative.</p><button type="button" class="btn ghost small" id="drop-oos">Remove out-of-stock items</button></div>` : ''}
     ${NEXT_STEPS}
     <form id="cart-form" class="form" novalidate>
       <fieldset class="seg"><legend>Customer</legend>
@@ -108,7 +111,12 @@ function renderCart() {
     </form>`;
   $('#cart').oninput = e => { const q = e.target.closest('[data-qty]'); if (!q) return; cart = cartSet(cart, q.dataset.qty, q.value); saveCart(); };
   $('#cart').onchange = e => { if (e.target.closest('[data-qty]')) renderCart(); };
-  $('#cart-form').onsubmit = e => submitRequest(e, 'COMPONENTS', { lines, total });
+  $('#cart-form').onsubmit = e => {
+    if (lines.some(l => l.outOfStock)) { e.preventDefault(); return showResult(e.target, 'Remove the out-of-stock items first.', false); }
+    return submitRequest(e, 'COMPONENTS', { lines, total });
+  };
+  const drop = $('#drop-oos');
+  if (drop) drop.onclick = () => { cart = cart.filter(l => canBuy(catalogue.items.find(i => i.sku === l.sku))); saveCart(); renderCart(); renderCatalogue(); };
 }
 
 const NEXT_STEPS = `<ol class="steps" aria-label="How ordering works">
@@ -325,6 +333,16 @@ async function submitRequest(e, kind, ctx) {
     form.reset(); $$('input,select,textarea,button', form).forEach(x => (x.disabled = true));
   } catch (err) {
     const msg = requestMessage(kind, { ...ctx, contact, referralCode });
+    if (kind === 'COMPONENTS' && err?.code === 'CONFLICT') {
+      // An item sold out after the page loaded: refresh stock and show which one.
+      const note = '<p>One or more items just went out of stock. Remove them and send again, or message us on WhatsApp for an alternative.</p>';
+      showResult(form, note, false); btn.disabled = false;
+      api('portal.prices').then(live => {
+        ({ catalogue, packages } = applyLivePrices(catalogue, packages, live)); renderCatalogue(); renderCart();
+        const f = $('#cart-form'); if (f) showResult(f, note, false); // keep the explanation after the refresh
+      }).catch(() => {});
+      return;
+    }
     showResult(form, `<p>${esc(errorText(err))}</p><a class="btn" href="${wa(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a>`, false);
     btn.disabled = false;
   }

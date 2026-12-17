@@ -48,6 +48,7 @@ const vj = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), '
 const rw = vj.rewrites.map(r => r.source).join(' ');
 for (const s of [...Object.keys(SECTION_HASH), 'supplier']) assert.ok(rw.includes(s), 'rewrite for ' + s);
 assert.ok(vj.rewrites.every(r => r.source.startsWith('/solarmallgh/')), 'no global catch-all');
+assert.ok(vj.redirects.some(r => r.source === '/shop.html' && r.destination === '/solarmallgh/products'), 'old shop page goes to SolarMallGH');
 assert.ok(vj.redirects.some(r => r.has?.[0]?.value === 'www.hoverconsult.com' && r.destination.startsWith('https://hoverconsult.com/')));
 rmSync(site, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true });
 console.log('PASS: Vercel build serves the corporate site at /, Solar Mall at /solarmallgh/ with the gateway on, and maps section paths to app routes');

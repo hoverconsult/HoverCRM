@@ -157,6 +157,28 @@ function supProductState_(prod,prices,stock,s){
     available:stockState==='CONFIRMED'&&['IN_STOCK','LOW_STOCK'].includes(st.stock_status)&&!(st.stock_qty===0)&&prod.status==='ACTIVE'};
 }
 
+// Customer-facing stock per Hover SKU (Solar Mall badges). Uses approved, fresh (CONFIRMED) supplier stock only and
+// never exposes quantities, costs or supplier names. Any supplier able to supply wins: IN_STOCK > LOW_STOCK > ON_ORDER;
+// OUT_OF_STOCK only when every confirmed supplier of that SKU says out (or 0 units). SKUs without confirmed stock are left out.
+function supPublicStock_(){
+  const s=supSettings_(),stock=supRows_('Supplier_Stock'),active=new Set(supRows_('Suppliers').filter(x=>x.status==='ACTIVE').map(x=>x.supplier_id)),by={};
+  for(const prod of supRows_('Supplier_Products')){
+    if(prod.status!=='ACTIVE'||!prod.hover_sku||prod.hover_sku==='UNMAPPED'||!active.has(prod.supplier_id))continue;
+    const st=supCurrentStock_(prod.product_id,stock);if(supStockState_(st,s)!=='CONFIRMED'||!SUP_STOCK.includes(st.stock_status))continue;
+    const zero=st.stock_qty!==''&&st.stock_qty!==null&&Number(st.stock_qty)===0;
+    (by[prod.hover_sku]=by[prod.hover_sku]||[]).push({status:zero&&st.stock_status!=='ON_ORDER'?'OUT_OF_STOCK':st.stock_status,lead:st.lead_days===''||st.lead_days===null?null:Number(st.lead_days)});
+  }
+  const out={};
+  for(const sku of Object.keys(by)){
+    const list=by[sku],has=k=>list.some(x=>x.status===k);
+    if(has('IN_STOCK'))out[sku]={status:'IN_STOCK'};
+    else if(has('LOW_STOCK'))out[sku]={status:'LOW_STOCK'};
+    else if(has('ON_ORDER')){const l=list.filter(x=>x.status==='ON_ORDER'&&Number.isFinite(x.lead)).map(x=>x.lead);out[sku]=l.length?{status:'ON_ORDER',leadDays:Math.min.apply(null,l)}:{status:'ON_ORDER'};}
+    else out[sku]={status:'OUT_OF_STOCK'};
+  }
+  return out;
+}
+
 /* ---------- validation of supplier rows ---------- */
 function supItem_(it,products,supplierId){
   if(!it||typeof it!=='object'||Array.isArray(it))fail_('INVALID_INPUT');

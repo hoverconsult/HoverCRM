@@ -111,11 +111,13 @@ function ppPublic_() {
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* recompute */ } }
   const r = ppCompute_(), pk = {};
   if (r.settings.showPackagePrices) for (const p of r.packages) if (p.complete) pk[p.packageId] = { residential: p.residentialGhs, institutional: p.institutionalGhs };
-  const out = { currency: 'GHS', updatedAt: r.computedAt, components: r.price, packagePrices: r.settings.showPackagePrices, packages: pk,
+  const out = { currency: 'GHS', updatedAt: r.computedAt, components: r.price, packagePrices: r.settings.showPackagePrices, packages: pk, stock: ppStockSafe_(),
     note: 'Selling prices in whole Ghana cedis. Package prices include installation and exclude tax. Delivery and site conditions are confirmed in your quotation.' };
   try { c.put(PP_CACHE_KEY, JSON.stringify(out), 600); } catch (e) { /* too large for cache: serve uncached */ }
   return out;
 }
+// {sku: {status}} from approved supplier stock (Suppliers.gs). Never throws; {} when suppliers are not set up.
+function ppStockSafe_() { try { return typeof supPublicStock_ === 'function' ? supPublicStock_() : {}; } catch (e) { return {}; } }
 // {sku: GHS} for other modules (recommendation ranking). Never throws.
 function ppSellingMapSafe_() { try { return ppPublic_().components; } catch (e) { return {}; } }
 function ppPackagePriceSafe_(packageId) { try { const p = ppPublic_(); return p.packages[packageId] || null; } catch (e) { return null; } }
