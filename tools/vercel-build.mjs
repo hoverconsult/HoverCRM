@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Vercel build for hoverconsult.com. Produces ./public:
 //   /                 corporate website, taken unchanged from github.com/hoverconsult/site (SITE_REF branch)
-//                     with GitHub Pages absolute URLs moved to APP_BASE_URL, a SolarMallGH nav link added and the old Shop link removed
+//                     with GitHub Pages absolute URLs moved to APP_BASE_URL, the old "Shop" nav link removed
+//                     (SolarMallGH replaces it) and a SolarMallGH nav link added
 //   /solarmallgh/     Solar Mall PWA (customer-app/), gateway turned on in config.js
 //   /privacy/, /cookies/  policy pages from legal/ (footer links and the cookie notice are added to every site page)
 //   /solarmallgh/go.html  path → hash router for /solarmallgh/products, /packages, /calculator, /pay, /track, /supplier
@@ -28,36 +29,15 @@ export function addSolarMallNav(html, href) {
   return html.replace(/(<nav\b[^>]*>(?:(?!<\/nav>)[\s\S])*?)(<a class="(?:nav-cta|cta)")/, `$1<a data-solarmallgh href="${href}">SolarMallGH</a>$2`);
 }
 
-// SolarMallGH is the shop: the old "Shop" nav link goes (or becomes the SolarMallGH link on pages without a CTA),
-// and any other link to shop.html points at the SolarMallGH component list. /shop.html itself redirects (vercel.json).
-const SHOP_HREF = /href="(?:\.\.\/)*\/?shop\.html(?:#[^"]*)?"/;
-export function replaceShop(html, solar) {
-  const navShop = /<a href="(?:\.\.\/)*\/?shop\.html"(?: aria-current="page")?>Shop<\/a>/g;
-  let first = !html.includes('data-solarmallgh');
-  let out = html.replace(navShop, () => { if (!first) return ''; first = false; return `<a data-solarmallgh href="${solar}">SolarMallGH</a>`; });
-  out = out.replace(/>Hardware guide and shop</g, '>SolarMallGH shop<');
-  while (SHOP_HREF.test(out)) out = out.replace(SHOP_HREF, `href="${solar}#/components"`);
-  return out;
-}
-
-// Privacy / cookie policy links at the end of every footer, and the shared cookie notice on every page.
-export function addLegal(html, solar) {
-  let out = html;
-  if (!out.includes('data-hc-legal')) {
-    const links = '<a href="/privacy/">Privacy policy</a> · <a href="/cookies/">Cookie policy</a>';
-    const base = /(<div class="container footer-base">(?:(?!<\/div>)[\s\S])*?)(<\/div><\/footer>)/;
-    const i = out.lastIndexOf('</footer>');
-    if (base.test(out)) out = out.replace(base, `$1<span data-hc-legal>${links}</span>$2`);
-    else if (i >= 0) out = out.slice(0, i) + '<p data-hc-legal style="flex-basis:100%;width:100%;grid-column:1/-1;margin:14px 0 0;font-size:.9em;text-align:center"><a href="/privacy/">Privacy policy</a> · <a href="/cookies/">Cookie policy</a></p>' + out.slice(i);
-  }
-  if (!out.includes('assets/cookies.js') && out.includes('</body>')) out = out.replace('</body>', `<script src="${solar}/assets/cookies.js" defer></script></body>`);
-  return out;
+// SolarMallGH is the shop, so drop the site's own "Shop" link (shop.html, any ../ depth) from every <nav>.
+// shop.html itself stays published for old bookmarks and search results.
+export function removeShopNav(html) {
+  return html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/g, nav => nav.replace(/<a\b[^>]*\bhref="(?:\.\.\/)*shop\.html"[^>]*>\s*Shop\s*<\/a>/g, ''));
 }
 
 export function transformSiteFile(rel, text) {
   let out = text.split(OLD_SITE).join(BASE);
-  if (rel.endsWith('.html')) out = addLegal(replaceShop(addSolarMallNav(out, SOLAR + '/'), SOLAR + '/'), SOLAR);
-  if (rel === 'sitemap.xml') out = out.split(BASE + 'shop.html').join(BASE + SOLAR.slice(1) + '/');
+  if (rel.endsWith('.html')) out = addSolarMallNav(removeShopNav(out), SOLAR + '/');
   return out;
 }
 
