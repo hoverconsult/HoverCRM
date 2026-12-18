@@ -38,6 +38,12 @@ const portal = src('apps-script/CustomerPortal.gs'), pay = src('apps-script/Paym
 for (const op of PUBLIC_CHANNELS.customer) assert.ok(portal.includes(`case '${op}'`), 'portal handles ' + op);
 for (const op of PUBLIC_CHANNELS.pay) assert.ok(pay.includes(`case '${op}':return {success:true`), 'payHandle_ handles ' + op);
 for (const op of PUBLIC_CHANNELS.supplier) assert.ok(sup.includes(`case '${op}':return {success:true`), 'supHandle_ handles ' + op);
+const web = src('apps-script/Website.gs');
+for (const op of PUBLIC_CHANNELS.site) assert.ok(web.includes(`case '${op}':return {success:true`), 'siteHandle_ handles ' + op);
+const siteUsed = new Set([...['website/hc-site.js', 'website/careers.js', 'website/our-work.js', 'customer-app/assets/app.mjs'].map(src).join('\n').matchAll(/'(site\.[A-Za-z.]+)'/g)].map(m => m[1]));
+assert.ok(siteUsed.size >= 5, 'website scripts use the site channel');
+for (const op of siteUsed) assert.ok(PUBLIC_CHANNELS.site.has(op), 'gateway allows website op ' + op);
+for (const op of ['web.events', 'web.apps.cv', 'web.gallery.add']) assert.ok(!Object.values(PUBLIC_CHANNELS).some(s => s.has(op)), 'staff op not public: ' + op);
 const used = new Set([...['customer-app/assets/app.mjs', 'customer-app/assets/pay.mjs', 'customer-app/assets/supplier.mjs'].map(src).join('\n').matchAll(/'((?:portal|pay|sup)\.[A-Za-z.]+)'/g)].map(m => m[1]));
 for (const op of used) assert.ok(Object.values(PUBLIC_CHANNELS).some(s => s.has(op)), 'gateway allows customer-app op ' + op);
 for (const op of ['portal.adminList', 'portal.setCommission', 'pay.summary', 'sup.summary', 'sup.supplier.list']) assert.ok(!Object.values(PUBLIC_CHANNELS).some(s => s.has(op)), 'staff op not public: ' + op);

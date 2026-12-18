@@ -1,0 +1,49 @@
+{
+  "_note": "Office details shown on hoverconsult.com (home page 'Our branches' and /branches/). Replace every value marked [TO BE UPDATED] with the real address, Ghana Post GPS code and phone number. Values still marked [TO BE UPDATED] are NOT shown to visitors: the page shows 'Call head office for directions' and the head-office number instead, and the build prints a warning listing them. Never put a number here that has not been confirmed.",
+  "headOfficePhone": "+233 24 435 8113",
+  "headOfficeEmail": "hoverconsult@gmail.com",
+  "branches": [
+    {
+      "id": "accra",
+      "city": "Accra",
+      "label": "Head office",
+      "area": "Adenta, Accra",
+      "address": "[TO BE UPDATED] street address, Adenta",
+      "gps": "[TO BE UPDATED]",
+      "phone": "+233 24 435 8113",
+      "whatsapp": "233244358113",
+      "email": "hoverconsult@gmail.com",
+      "hours": "[TO BE UPDATED]",
+      "mapQuery": "Adenta, Accra, Ghana",
+      "serves": "Greater Accra, Eastern and Volta regions"
+    },
+    {
+      "id": "kumasi",
+      "city": "Kumasi",
+      "label": "Branch office",
+      "area": "Kumasi, Ashanti Region",
+      "address": "[TO BE UPDATED]",
+      "gps": "[TO BE UPDATED]",
+      "phone": "[TO BE UPDATED]",
+      "whatsapp": "",
+      "email": "",
+      "hours": "[TO BE UPDATED]",
+      "mapQuery": "Kumasi, Ghana",
+      "serves": "Ashanti, Bono, Bono East and Ahafo regions"
+    },
+    {
+      "id": "tamale",
+      "city": "Tamale",
+      "label": "Branch office",
+      "area": "Tamale, Northern Region",
+      "address": "[TO BE UPDATED]",
+      "gps": "[TO BE UPDATED]",
+      "phone": "[TO BE UPDATED]",
+      "whatsapp": "",
+      "email": "",
+      "hours": "[TO BE UPDATED]",
+      "mapQuery": "Tamale, Ghana",
+      "serves": "Northern, Savannah, North East, Upper East and Upper West regions"
+    }
+  ]
+}

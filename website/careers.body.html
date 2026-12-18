@@ -1,0 +1,34 @@
+<section class="hc-section" id="openings"><div class="container">
+  <p class="eyebrow ink">Current openings</p>
+  <h2>Join the team building reliable power in Ghana.</h2>
+  <p class="hc-intro">We recruit engineers, installers, technicians, sales and support staff, interns and national service personnel. Open positions are listed below. If nothing fits, send a general application and we will keep your CV on file.</p>
+  <div id="jobs" class="hc-jobs" aria-live="polite"><p class="hc-note">Loading open positions…</p></div>
+</div></section>
+<section class="hc-section alt" id="apply"><div class="container hc-careers-grid">
+  <form id="applyForm" class="hc-form" novalidate>
+    <h2>Apply</h2>
+    <p class="hc-note">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with a star</span> are required. Your CV is stored privately and seen only by Hover Consult recruitment staff.</p>
+    <label>Position <span aria-hidden="true">*</span><select name="jobId" id="jobSelect" required><option value="GENERAL">General application (no specific opening)</option></select></label>
+    <div class="row"><label>Full name <span aria-hidden="true">*</span><input name="name" autocomplete="name" required maxlength="120"></label><label>Phone or WhatsApp <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="024 123 4567" pattern="^(\+?233|0)[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{4}$"></label></div>
+    <div class="row"><label>Email <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label><label>Town or city<input name="location" autocomplete="address-level2" maxlength="120"></label></div>
+    <label>CV (PDF or Word, up to 2.5 MB)<input name="cv" id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+    <p class="or">or</p>
+    <label>Link to your CV or LinkedIn profile<input name="cvLink" type="url" inputmode="url" placeholder="https://" maxlength="500"></label>
+    <label>Cover note<textarea name="coverNote" rows="5" maxlength="3000" placeholder="Your experience, certifications (e.g. NVTI, Energy Commission licence), and when you can start."></textarea></label>
+    <label class="consent"><input type="checkbox" name="consent" required><span>I agree that Hover Consult may store and use my application for recruitment, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
+    <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn primary full" type="submit">Submit application</button>
+    <div id="applyStatus" class="hc-status" role="status" aria-live="polite"></div>
+  </form>
+  <div id="status">
+    <h2>How recruitment works</h2>
+    <ol class="hc-steps"><li>Apply here with your CV. You get an email with your application reference straight away.</li><li>Our team reviews every application against the role.</li><li>Shortlisted applicants are invited to an interview or practical assessment.</li><li>We email you when your status changes. You can also check it below at any time.</li></ol>
+    <form id="statusForm" data-anchor="status" class="hc-form" novalidate style="margin-top:1.5rem" aria-labelledby="statusTitle">
+      <h2 id="statusTitle" style="font-size:1.3rem">Check your application</h2>
+      <label>Application reference<input name="reference" required placeholder="HC-A-261218-ABCDE" pattern="^HC-A-\d{6}-[A-Z2-9]{5}$" autocapitalize="characters"></label>
+      <label>Email used to apply<input name="email" type="email" required></label>
+      <button class="btn dark full" type="submit">Check status</button>
+      <div id="statusResult" class="hc-status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div></section>

@@ -273,6 +273,15 @@ function renderPackage(id, custParam) {
 }
 
 /* ---------- Route 3: recommend from the customer's needs ---------- */
+// First use of the calculator in a visit is reported to the staff console (Website & careers). Best effort, no cookies.
+let calcReported = false;
+function reportCalculatorStart() {
+  if (calcReported || !apiReady()) return; calcReported = true;
+  let session = '';
+  try { session = sessionStorage.getItem('hc:visit') || ('v-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36)); sessionStorage.setItem('hc:visit', session); } catch { session = ''; }
+  api('site.event', { type: 'CALCULATOR_START', page: '/solarmallgh/#/recommend', title: 'SolarMallGH calculator', session }, 'site').catch(() => {});
+}
+['input', 'change'].forEach(ev => $('#rec-form').addEventListener(ev, reportCalculatorStart, { once: true }));
 $('#rec-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, loadW = Math.round(Number(f.loadW.value)), hours = Math.round(Number(f.hours.value)), type = f.type.value, out = $('#rec-result');
