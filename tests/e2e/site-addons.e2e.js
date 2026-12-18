@@ -71,7 +71,7 @@ const SHOTS=process.env.SHOTS||'';
  // Our work: live photos replace illustrative tiles, unsafe URLs dropped, lightbox, Facebook only on request
  {live=true;const p=await open('/our-work/');await p.waitForSelector('[data-hc-gallery][data-live=true]');assert.equal(await p.locator('.hc-tile').count(),1);assert.equal(await p.locator('.hc-tile.sample').count(),0);assert(await p.isHidden('[data-hc-gallery-note]'));
   assert.equal(await p.locator('iframe').count(),0,'no Facebook iframe until asked');await p.click('#fbLoad');assert.match(await p.getAttribute('#fbFeed iframe','src'),/^https:\/\/www\.facebook\.com\/plugins\/page\.php\?href=https%3A%2F%2Fwww\.facebook\.com%2FHoverconsult/);
-  await p.click('.hc-tile button');assert(await p.isVisible('.hc-lightbox img'));await p.keyboard.press('Escape');assert(await p.isHidden('.hc-lightbox'));await p.close()}
+  await p.click('.hc-tile button');await p.waitForSelector('.hc-lightbox img',{state:'visible',timeout:5000});await p.keyboard.press('Escape');assert(await p.isHidden('.hc-lightbox'));await p.close()}
  // Branches page
  {const p=await open('/branches/');assert.equal(await p.locator('.hc-branch').count(),3);assert.doesNotMatch(await p.textContent('main'),/TO BE UPDATED/);assert.match(await p.getAttribute('#branch-tamale .acts a','href'),/maps\/search\/\?api=1&query=Tamale%2C%20Ghana/);await p.close()}
  await b.close();srv.close();fs.rmSync(site,{recursive:true,force:true});
