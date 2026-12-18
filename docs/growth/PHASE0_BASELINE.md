@@ -17,7 +17,7 @@ Method: live pages fetched via web fetch (the build container cannot reach hover
 | Area | Finding | Evidence | Severity |
 |---|---|---|---|
 | Hosting | Live site is the Vercel build from this repo (Our Work, SolarMallGH nav, /careers/ etc. present) | Home page nav and sitemap | Info |
-| Hosting | The Vercel account connected here (team *questioningboxgmailcom's projects*) has a `hovercrm` project from `Quizboxdev/hovercrm` "Initial commit", SSO-protected, **no custom domain**. The project actually serving hoverconsult.com is in another Vercel account | Vercel API | Dependency |
+| Hosting | Vercel project `hovercrm` in team *hoverconsult-6832s-projects* builds this repo and already creates **preview deployments per PR branch** (confirmed by the Vercel bot on PR #20). The connected Vercel account (*questioningboxgmailcom's projects*) holds an unrelated `hovercrm` project from `Quizboxdev/hovercrm`, no domain, not production. Custom-domain binding of hoverconsult.com to the hoverconsult team project is assumed, not verified via API | Vercel bot, Vercel API | Info |
 | robots.txt | `Allow: /` + sitemap. No AI-crawler rules (GPTBot, ClaudeBot, PerplexityBot, Google-Extended all allowed by default) | /robots.txt | OK, decision needed |
 | Sitemap | 32 URLs. Lists `/shop.html`, which **redirects (302, temporary)** to /solarmallgh/products. **Missing** /solarmallgh/, /privacy/, /cookies/. `lastmod` on 18/32 only; none on home or clinic hub | /sitemap.xml, vercel.json | High |
 | Structured data | **No JSON-LD on any page checked** (home, clinic hub, article, verify-quotation, SolarMallGH): no Organization, LocalBusiness, Article, FAQPage, Product, Service, BreadcrumbList | Page fetches | High |
@@ -39,7 +39,7 @@ Method: live pages fetched via web fetch (the build container cannot reach hover
 |---|---|---|---|
 | `hoverconsult/hovercrm` (public) | `main`; work branch `claude/project-thread-jzhokh` | Read/write | **Implementation home**: build-time SEO layer in `tools/vercel-build.mjs`, new `growth/` content store, tests |
 | `hoverconsult/site` (public) | `main`, cloned at build (`SITE_REF`) | **Read-only** (push refused) | Source of corporate pages and 22 Clinic articles; changes applied as build-time transforms, as already done for nav/footer |
-| Vercel project serving hoverconsult.com | Unknown account | None | Production. Preview isolation = Vercel preview deployments per PR branch |
+| Vercel `hovercrm` (team hoverconsult-6832s-projects) | Git-connected to this repo | Bot comments only; no API access from here | Production (assumed). Preview isolation = automatic per-PR preview deployments |
 | Vercel `hovercrm` (questioningbox team) | Quizboxdev/hovercrm initial commit | Read | Not production; candidate preview target if owner wants |
 | Apps Script "Hover Consult CRM" | web app `/exec` | Via owner paste | Leads, Site_Events, Website.gs; attribution sink |
 | Apps Script "Hover Consult Web" | Separate | None | Site's own JSONP backend (untouched) |
@@ -84,7 +84,7 @@ Priority = commercial impact × evidence readiness × effort, to be re-weighted 
 | ID | P | Item | Depends on |
 |---|---|---|---|
 | B-01 | P0 | Owner: verify hoverconsult.com in Google Search Console and Bing Webmaster; grant access | Owner |
-| B-02 | P0 | Confirm which Vercel account/project serves hoverconsult.com; enable preview deployments for PR branches | Owner |
+| B-02 | P1 | Previews already on (team hoverconsult-6832s-projects). Optional: connect that Vercel account so previews can be inspected and env flags set from here | Owner |
 | B-03 | P0 | Paste Website.gs (PR #19) so first-party events/leads reach the CRM | Owner |
 | B-04 | P0 | Sitemap: drop /shop.html, add /solarmallgh/, /privacy/, /cookies/, lastmod everywhere (build-time) | — |
 | B-05 | P0 | `GROWTH_LAYER` flag + tests scaffold | — |
@@ -242,7 +242,7 @@ Protocol: ask each question verbatim in a fresh session on ChatGPT, Gemini, Perp
 
 1. **Growth Architecture specification** file — needed to align phase numbers and any requirements not covered here.
 2. **Search Console + Bing Webmaster** verification and access (B-01) — without it, prioritisation cannot use real performance evidence.
-3. **Vercel production project** location and preview access (B-02).
+3. **Vercel access** (optional): connect the hoverconsult-6832s-projects account so previews and the `GROWTH_LAYER` env var can be managed from here (B-02).
 4. **Website.gs paste** (B-03) and other pending Apps Script pastes.
 5. **Named expert reviewer(s)** with credentials for bylines/approval (B-15).
 6. **Decisions:** estimator range vs 5 kW platform and flyer prices (B-10); AI crawler policy (B-13); analytics tool and consent (B-18); publish installation, delivery and warranty facts (S16–S18).
